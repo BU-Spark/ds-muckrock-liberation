@@ -29,21 +29,74 @@
 
 /* ---------- fiscal-year buttons ---------- */
 .fd-hidden { display: none !important; }
-.fd-has-tl > .card-body { padding-right: calc(min(470px, 46%) + 3.4rem); min-height: 6.9rem; }   /* room for the year buttons and the link button when the header is short */
-.fd-tl { position: absolute; top: 0.7rem; right: 3rem; width: min(470px, 46%); }
-.card[data-full-screen="true"] .fd-tl { display: none; }
-.card[data-full-screen="true"].fd-has-tl > .card-body { padding-right: 1rem; }
-@media (max-width: 900px) { .fd-tl { position: static; width: auto; margin-top: 0.5rem; } .fd-has-tl > .card-body { padding-right: 1rem; } }
+/* the header card in two rows: the title on the left and the years on the right, then the agency row across the card */
+.fd-has-tl > .card-body { display: grid !important; grid-template-columns: minmax(0, 1fr) min(470px, 46%); column-gap: 2.4rem; align-items: start; padding-right: 2.6rem; }
+.fd-has-tl > .card-body > .cell-output { grid-column: 1; grid-row: 1; min-width: 0; }
+.fd-has-tl > .card-body > .fd-guide { grid-column: 1 / -1; }
+.fd-tl { grid-column: 2; grid-row: 1; min-width: 0; }
+.card[data-full-screen="true"] .fd-tl, .card[data-full-screen="true"] .fd-acbar { display: none; }
+.card[data-full-screen="true"].fd-has-tl > .card-body { display: block !important; padding-right: 1rem; }
+@media (max-width: 900px) { .fd-has-tl > .card-body { grid-template-columns: minmax(0, 1fr); padding-right: 1rem; } .fd-tl { grid-column: 1; grid-row: auto; margin-top: 0.5rem; } }
+
+/* the agency row: Agency, Component and Compare with side by side, "Agencies added up in the total" on one line under the
+   first two. These are the dashboard's own inputs, moved here whole from the sidebar by stories.js. */
+.fd-acbar { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: minmax(190px, 270px) minmax(170px, 230px) minmax(300px, 1fr);
+  grid-template-areas: "ag comp cmp" "scope scope scope"; gap: 0.35rem 1.4rem; align-items: start; margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid #e3e7ee; }
+.fd-acbar > #ojs-cell-17 { grid-area: ag; min-width: 0; }
+.fd-acbar > #ojs-cell-18 { grid-area: comp; min-width: 0; }
+.fd-acbar > #ojs-cell-21 { grid-area: cmp; min-width: 0; }
+.fd-acbar > #ojs-cell-22 { grid-area: scope; min-width: 0; }
+@media (max-width: 1100px) { .fd-acbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "ag comp" "cmp cmp" "scope scope"; } }
+@media (max-width: 600px) { .fd-acbar { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ag" "comp" "cmp" "scope"; } }
+.fd-acbar form[class^="oi-"] { display: block; width: 100%; max-width: none; margin: 0; }
+.fd-acbar form[class^="oi-"] > label, .fd-acbar .cmp-label { display: block; width: auto; padding: 0; margin: 0 0 3px; font-size: 0.8rem; font-weight: 600; color: #333C47; }
+.fd-acbar select { -webkit-appearance: none; appearance: none; width: 100% !important; max-width: 100%; height: auto; min-height: 0; margin: 0;
+  border: 1px solid #c9d6ea; border-radius: 6px; color: #212529; font-size: 0.86rem; line-height: 1.3; padding: 0.3rem 1.8rem 0.3rem 0.55rem; box-shadow: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%2355544f' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 0.55rem center / 11px 11px; }
+.fd-acbar select:disabled { background-color: #eef0f3; color: #8a8f98; }
+.fd-acbar .fd-agform .fd-clear { top: 1px; font-size: 0.76rem !important; line-height: 1.4; }
+/* Compare with: its two lists side by side, the chosen entries and the hint under them */
+.fd-acbar .cmp { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 6px; }
+.fd-acbar .cmp > .cmp-label, .fd-acbar .cmp > .chips, .fd-acbar .cmp > .side-note { grid-column: 1 / -1; }
+.fd-acbar .cmp select { margin-bottom: 0; }
+.fd-acbar .cmp > .side-note { font-size: 0.74rem; margin-top: 3px; }
+/* "Compare with": why some choices are greyed out, or which line was taken out */
+.fd-cmp-note { grid-column: 1 / -1; font-size: 0.74rem; color: #5f6368; margin-top: 3px; }
+.fd-cmp-note.fd-warn { color: #8a5a00; }
+/* Agencies added up in the total: a row of its own across the card, the label and the two choices on one line; the explanation
+   is the label's tooltip (ⓘ) */
+.fd-acbar > #ojs-cell-22 form { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-top: 2px; }
+.fd-acbar > #ojs-cell-22 form > label { margin: 0; }
+.fd-acbar > #ojs-cell-22 form > label::after { content: " ⓘ"; color: #8a8f98; font-weight: 400; }
+.fd-acbar > #ojs-cell-22 form > div:not(.side-note) { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.fd-acbar > #ojs-cell-22 form > div label { font-size: 0.84rem; margin: 0; }
+.fd-acbar > #ojs-cell-22 .side-note { display: none; }
 .tl-top { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
 .tl-p { border: 1px solid #c9d6ea; background: #fff; color: #212529; border-radius: 4px; padding: 1px 8px; font-size: 0.8rem; cursor: pointer; }
 .tl-p:hover { background: #eef3fa; }
 .tl-p.on { background: #4582CC; border-color: #4582CC; color: #fff; }
 .tl-label { margin-left: auto; font-size: 0.8rem; color: #55544f; white-space: nowrap; }
-.tl-years { display: flex; gap: 1px; }
-.tl-y { flex: 1 1 0; min-width: 0; border: 0; background: #eef0f3; color: #55544f; font-size: 0.7rem; line-height: 1; padding: 5px 0; cursor: pointer; }
-.tl-y:hover { background: #cfe0f4; }
-.tl-y.on { background: #78b7e2; color: #12233b; }
-.tl-y.anchor { background: #4582CC; color: #fff; }
+/* the year slider: two range inputs on one track; only their handles take the pointer, so either can be dragged */
+.tl-slider { --th: 20px; }
+.tl-track { position: relative; height: 28px; }
+.tl-rail { position: absolute; left: calc(var(--th) / 2); right: calc(var(--th) / 2); top: 11px; height: 6px; border-radius: 3px; background: #e3e7ee; }
+.tl-fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: #4582CC; }
+.tl-h { position: absolute; inset: 0; width: 100%; height: 28px; margin: 0; padding: 0; background: none; -webkit-appearance: none; appearance: none; pointer-events: none; }
+.tl-h:focus { outline: none; }
+.tl-h::-webkit-slider-runnable-track { height: 28px; background: none; border: 0; }
+.tl-h::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; box-sizing: border-box; width: var(--th); height: var(--th); margin-top: 4px;
+  border-radius: 50%; background: #fff; border: 3px solid #4582CC; box-shadow: 0 1px 3px rgba(16, 32, 60, 0.3); cursor: grab; }
+.tl-h:active::-webkit-slider-thumb { cursor: grabbing; }
+.tl-h:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(69, 130, 204, 0.3); }
+.tl-h::-moz-range-track { height: 28px; background: none; border: 0; }
+.tl-h::-moz-range-thumb { pointer-events: auto; box-sizing: border-box; width: var(--th); height: var(--th); border-radius: 50%; background: #fff;
+  border: 3px solid #4582CC; box-shadow: 0 1px 3px rgba(16, 32, 60, 0.3); cursor: grab; }
+.tl-h:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(69, 130, 204, 0.3); }
+.tl-ticks { position: relative; height: 18px; margin: 0 calc(var(--th) / 2); }
+.tl-t { position: absolute; top: 0; transform: translateX(-50%); border: 0; background: none; padding: 0 2px; font-size: 0.7rem; line-height: 1.4; color: #9aa0a6; cursor: pointer; }
+.tl-t:hover { color: #1f4f8a; }
+.tl-t.on { color: #333C47; }
+.tl-t.end { color: #1f4f8a; font-weight: 700; }
 /* every page: the header card is as tall as its text, so no line is cut off */
 .bslib-grid[style*="17fr"] { grid-template-rows: auto minmax(3em, 1fr) !important; }
 
@@ -66,11 +119,18 @@ nav.navbar { position: relative; }
   padding: 0.15rem 0.7rem; font-size: 0.85rem; cursor: pointer; }
 .fd-home:hover { background: rgba(255,255,255,0.18); }
 .fd-home.fd-at-home { opacity: 0.55; cursor: default; }
+.fd-home.fd-at-home:hover { background: transparent; }   /* Reset with nothing to reset */
+nav.navbar .navbar-title-text > a { cursor: pointer; }
+/* top bar: when the data was last updated, left of Reset */
+.fd-updated { position: absolute; right: 6.6rem; top: 50%; transform: translateY(-50%); color: #fff; font-size: 0.85rem; opacity: 0.92; white-space: nowrap; }
+@media (max-width: 880px) { .fd-credit { display: none; } }   /* no room for the credit next to the date */
+@media (max-width: 600px) { .fd-updated { position: static; transform: none; flex-basis: 100%; padding: 0 0 0.3rem 1rem; font-size: 0.75rem; } }   /* phones: the date on a line of its own */
 
 /* "Download CSV" and "Copy link to this view" */
 .csv { font-weight: 400; font-size: 0.78rem; margin-left: 0.5em; }
-.fd-linkrow { display: flex; justify-content: flex-end; margin-top: 6px; }
-.fd-copy { border: 1px solid #c9d6ea; background: #fff; color: #1f3d66; border-radius: 4px; padding: 1px 10px; font-size: 0.8rem; cursor: pointer; }
+.fd-linkrow { display: flex; justify-content: flex-start; margin: 0.15rem 0 0.4rem; }   /* in the sidebar, under the questions */
+.qpick > .side-note { display: none; }   /* "Click a selected item again to clear it.": its place is taken by "Copy link to this view" */
+.fd-copy { border: 1px solid #c9d6ea; background: #fff; color: #1f3d66; border-radius: 4px; padding: 3px 10px; font-size: 0.82rem; cursor: pointer; }
 .fd-copy:hover { background: #eef3fa; }
 
 /* Tables › Numbers in the chart, with "Compare with": the comparison table to the right of the selection's tables */
@@ -86,3 +146,39 @@ nav.navbar { position: relative; }
 .tnotes li, .tnotes p { font-size: 0.86rem; line-height: 1.5; color: #333C47; margin-bottom: 0.45rem; }
 .fd-rules { margin-top: 1.2rem; max-width: 70rem; }
 .fd-rules ul { padding-left: 1.2rem; margin: 0; }
+/* the page's one scrolling box: macOS shows its scrollbar only while scrolling, drawn over the content's right edge (Safari and Chrome), which covered the cards' last column; keep that edge clear */
+#card-tabset-2-1 > .card-body > .cell-output { padding-right: 14px; }
+
+/* the guide opens over the page: its card is opaque (the swiss theme makes cards transparent) */
+.card[data-full-screen="true"] { background: var(--t-bg, #fff) !important; }
+/* the way into the guide, in the sidebar above "Copy link to this view" */
+.fd-linkrow { display: flex; flex-direction: column; align-items: flex-start; gap: 0.55rem; }
+.fd-guidelink { font-size: 0.86rem; }
+/* the agency row folds to one line: what is chosen, and the button that opens it again */
+.fd-acbar { position: relative; }
+.fd-actog { position: absolute; top: 0.7rem; right: 2.6rem; border: 0; background: none; padding: 0; font-size: 0.8rem; font-weight: 600; color: var(--t-accent-ink, #1f4f8a); cursor: pointer; z-index: 1; }
+.fd-actog:hover { text-decoration: underline; }
+.fd-acsum { display: none; }
+.fd-acbar.fd-achide { grid-template-columns: minmax(0, 1fr); grid-template-areas: "sum"; }
+.fd-acbar.fd-achide > [id^="ojs-cell-"] { display: none !important; }
+.fd-acbar.fd-achide > .fd-acsum { display: block; grid-area: sum; font-size: 0.9rem; color: var(--t-ink, #212529); padding-right: 12rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a short explanation, shown at once on hover or on a click (stories.js) */
+[data-fd-tip] { cursor: pointer; }
+.fd-tip { position: fixed; z-index: 3000; display: none; max-width: 320px; padding: 8px 10px; background: var(--t-ink, #21304a); color: #fff;
+  font-size: 0.8rem; line-height: 1.45; font-weight: 400; letter-spacing: 0; text-transform: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); pointer-events: none; }
+/* no "expand" buttons on the cards: the guide still opens full screen, from the sidebar's link (stories.js clicks the hidden button) */
+.bslib-full-screen-enter { display: none !important; }
+/* a click on "Question 1" (or "Overview") folds the title and the years to that one line, apart from the agency row (stories.js) */
+.qhead[data-fd-hd] > .qnum { display: block; width: fit-content; cursor: pointer; user-select: none; }   /* a line of its own, as before (inline, it sat in the title's tall line: 15px more) */
+.qhead[data-fd-hd] > .qnum:focus:not(:focus-visible) { outline: none; }   /* no box after a click; a keyboard still shows it */
+.qhead[data-fd-hd] > .qnum:hover { text-decoration: underline; text-underline-offset: 3px; }
+.qhead[data-fd-hd] > .qnum::after { content: "▴"; display: inline-block; margin-left: 0.4em; font-size: 0.85em; }
+.card.fd-card.fd-hdfold .qhead[data-fd-hd] > .qnum::after { content: "▾"; }
+.qhead[data-fd-hd] > .fd-qtitle { display: block; }
+.fd-hdsum { display: none; }
+.card.fd-card.fd-hdfold .qhead > .fd-qtitle, .card.fd-card.fd-hdfold .qhead > .sel, .card.fd-card.fd-hdfold .fd-tl { display: none !important; }
+.card.fd-card.fd-hdfold .qhead { font-size: 0.95rem; line-height: 1.4; }   /* folded: one short line */
+.card.fd-card.fd-hdfold .qhead[data-fd-hd] > .qnum { display: inline-block; margin-bottom: 0; }
+.card.fd-card.fd-hdfold .qhead > .fd-hdsum { display: inline; font-size: 0.95rem; font-weight: 600; color: var(--t-ink, #212529); }
+.card.fd-card.fd-hdfold.fd-has-tl > .card-body { grid-template-columns: minmax(0, 1fr); }
+.card.fd-card.fd-hdfold .fd-acbar { margin-top: 0.4rem; padding-top: 0.4rem; }

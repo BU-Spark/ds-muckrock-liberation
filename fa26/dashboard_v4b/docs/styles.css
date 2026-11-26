@@ -228,3 +228,28 @@ body.noq .card:has(> .card-header .nav-tabs) > .card-header { display: none; }
 /* the Tables tab is hidden for now, and with it the tab bar (one tab needs none). Its code is still in the page:
    remove this line to bring it back */
 .card:has(> .card-header .nav-tabs) > .card-header { display: none; }
+/* question 4: one legend for all its outcome charts; a chart across both columns; a second chart inside a compared entry's box */
+.qlegend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.78rem; color: #333C47; margin: -2px 2px 10px; }
+.qlegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.qcharts > .qwide { grid-column: 1 / -1; }
+.qsub { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #e7ebf1; }
+/* "Built from" folds to one line; the line says it opens */
+details.qsrc > summary { cursor: pointer; width: fit-content; margin-bottom: 0; }
+details.qsrc[open] > summary { margin-bottom: 0.45rem; }
+details.qsrc > summary::after { content: " · show"; color: var(--t-accent-ink, #1f4f8a); letter-spacing: 0.04em; }
+details.qsrc[open] > summary::after { content: " · hide"; }
+/* with entries to compare: which agency the charts by agency rank within */
+.qwithin { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0.4rem 0 0.6rem; }
+.qwithin > span { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--t-muted, #6c6b66); margin-right: 4px; }
+.qwithin button { border: 1px solid var(--t-line, #c9d6ea); background: var(--t-bg, #fff); color: var(--t-ink, #212529); border-radius: 0; padding: 2px 10px; font-size: 0.82rem; cursor: pointer; }
+.qwithin button:hover { background: var(--t-hover, #eef3fa); }
+.qwithin button.on { background: var(--t-on-bg, #4582CC); border-color: var(--t-on-bg, #4582CC); color: var(--t-on-ink, #fff); }
+.qwithin.qpad { visibility: hidden; }   /* the height of a "Showing" / "Ranked within" row, beside one, so two charts start level */
+.qfig svg a text { text-decoration: underline; cursor: pointer; }   /* a link in a chart (question 4: an exemption's code opens its text in the law) */
+.qfig svg a:hover text { fill: #21304a; }
+/* question 4: the chart of exemptions, folded like "Built from" (Nov. 26; its own class, so nothing that looks for "Built from" finds it) */
+details.qex { margin-top: 0.4rem; }
+details.qex > summary { cursor: pointer; width: fit-content; margin-bottom: 0; }
+details.qex[open] > summary { margin-bottom: 0.6rem; }
+details.qex > summary::after { content: " · show"; color: var(--t-accent-ink, #1f4f8a); letter-spacing: 0.04em; }
+details.qex[open] > summary::after { content: " · hide"; }
