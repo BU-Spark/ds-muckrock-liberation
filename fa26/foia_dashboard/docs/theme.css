@@ -218,3 +218,11 @@ div[class*="-swatches"] { font-family: var(--t-sans) !important; color: var(--t-
 .ocard { container-type: inline-size; }
 .oc-val { white-space: nowrap; font-size: min(2.5rem, 19cqi); }
 .ocard.hl .oc-val { font-size: min(2.5rem, calc((100cqi + 1.4rem) * 0.19)); }
+/* question 4 compared (Nov. 26): one small chart per entry, one under the other; the chart by component beside them stays in view while they scroll */
+.qmulti .qfig { margin-bottom: 0.4rem; }
+.qmulti .qfig h6 { font-size: 0.92rem; }
+.qmulti .qmulti-h h6 { font-size: 1.05rem; }
+.qmulti .qmulti-h { margin-bottom: 0.2rem; }
+.qcharts.qsticky { align-items: start; }
+.qcharts.qsticky > div:last-child { position: sticky; top: 0.5rem; }
+@media (max-width: 1250px) { .qcharts.qsticky > div:last-child { position: static; } }
