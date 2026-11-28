@@ -136,6 +136,10 @@ body.noq .qhead { font-size: 2.6rem; line-height: 1.12; }
 .qsub { border-top-color: var(--t-hair); }
 .qlegend { color: var(--t-ink2); font-family: var(--t-sans); }
 .qlegend i { border-radius: 0; }
+/* (PM, Nov. 28) the MuckRock logo at the top left, before the dashboard's name: the file is dark letters on transparent,
+   made white for the navy bar; a thin rule between it and the name */
+.navbar-title-text .fd-logo { display: inline-flex; align-items: center; margin-right: 0.75rem; padding-right: 0.75rem; border-right: 1px solid rgba(255, 255, 255, 0.35); vertical-align: middle; }
+.navbar-title-text .fd-logo img { height: 15px; width: auto; filter: brightness(0) invert(1); display: block; }
 /* (PM, Nov. 28) the main chart's legend: a name hides or shows its line; a hidden one is struck through and pale */
 .qlegend.qtoggle > span { cursor: pointer; user-select: none; padding: 1px 6px 1px 4px; border: 1px solid transparent; }
 .qlegend.qtoggle > span:hover { border-color: var(--t-hair); background: #f4f6f9; }
