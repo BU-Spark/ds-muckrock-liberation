@@ -76,7 +76,10 @@ input[type=radio], input[type=checkbox] { accent-color: var(--t-accent); }
 /* ---------- header card: title, years, agency row ---------- */
 .card.fd-card { background: transparent; border: 0; border-bottom: 3px solid var(--t-line); border-radius: 0; box-shadow: none; color: var(--t-ink); }
 .qhead { font-family: var(--t-sans); font-weight: 800; font-size: 1.6rem; line-height: 1.15; color: var(--t-ink); letter-spacing: -0.025em; }
-body.noq .qhead { font-size: 2.6rem; line-height: 1.12; }
+body.noq .qhead { font-size: 2rem; line-height: 1.12; }   /* */
+/* everything drawn at 85%, text, charts and
+   spaces alike, as the browser's own zoom would; the page code divides the window's width by this to size its charts */
+html { zoom: 0.85; }
 .qhead .qnum { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--t-label); margin: 0 0 0.45rem; }
 .qhead .sel, .qhead .glance, .qhead .warn, .qhead .fd-open, .qhead .fd-link { font-family: var(--t-sans); letter-spacing: 0; }
 .qhead .sel { font-size: 0.85rem; font-weight: 400; color: var(--t-muted); margin-top: 0.5rem; }
@@ -140,6 +143,9 @@ body.noq .qhead { font-size: 2.6rem; line-height: 1.12; }
    made white for the navy bar; a thin rule between it and the name */
 .navbar-title-text .fd-logo { display: inline-flex; align-items: center; margin-right: 0.75rem; padding-right: 0.75rem; border-right: 1px solid rgba(255, 255, 255, 0.35); vertical-align: middle; }
 .navbar-title-text .fd-logo img { height: 15px; width: auto; filter: brightness(0) invert(1); display: block; }
+/* (Nov. 28) both can be clicked, and look it on hover: the logo opens muckrock.com, the name goes back to the overview */
+.navbar-title-text .fd-logo:hover img { opacity: 0.75; }
+.navbar-title-text > a:not(.fd-logo):hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 /* (PM, Nov. 28) the main chart's legend: a name hides or shows its line; a hidden one is struck through and pale */
 .qlegend.qtoggle > span { cursor: pointer; user-select: none; padding: 1px 6px 1px 4px; border: 1px solid transparent; }
 .qlegend.qtoggle > span:hover { border-color: var(--t-hair); background: #f4f6f9; }
@@ -243,14 +249,19 @@ div[class*="-swatches"] { font-family: var(--t-sans) !important; color: var(--t-
 .od-text .of-lead { font-size: 1rem; color: var(--t-ink2); }
 /* (PM, Nov. 28: more intentional and eye-catching, as headlines) the five across the top on a navy band, larger, with
    "How these are written" at the right of the band's title */
-.ofind.hl-strip { background: #21304a; border-top: 0; padding: 1rem 1.2rem 1.1rem; margin-bottom: 1.2rem; }
+.ofind.hl-strip { background: #21304a; border-top: 0; padding: 0.75rem 1.1rem 0.8rem; margin-bottom: 0.9rem; }   /* */
 .ofind.hl-strip .of-hrow { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0 1rem; }
 .ofind.hl-strip .of-how[open] { flex-basis: 100%; max-width: none; order: 2; }   /* open: under the title, the band's full width */
 .ofind.hl-strip .of-how[open] > summary { width: fit-content; margin: -2.6rem 0 0 auto; }   /* the button stays where it was, at the right */
 .ofind.hl-strip .of-h { color: #fff; font-size: 1.3rem; }
-.ofind.hl-strip .of-sub { color: #a4d0ec; }
+.ofind.hl-strip .of-sub { color: #a4d0ec; margin: 0; }
+/* the band's title and its years on one line; less room above the band; the two notes
+   under the cards on one line */
+.ofind.hl-strip .of-hrow > div:first-child { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; }
+.overview { margin-top: -0.9rem; }
+.overview > p.side-note { display: inline; margin: 0 1.2rem 0 0; font-size: 0.74rem; }
 .ofind.hl-strip .of-item { border-left-color: #78b7e2; color: #fff; }
-.ofind.hl-strip .of-hed { color: #fff; font-size: 1.12rem; line-height: 1.25; }
+.ofind.hl-strip .of-hed { color: #fff; font-size: 1.02rem; line-height: 1.22; }
 .ofind.hl-strip .of-item .of-hed::after { color: #a4d0ec; }
 .ofind.hl-strip .of-item:hover .of-hed { color: #a4d0ec; }
 .ofind.hl-strip .of-dek { color: #c9d6e6; font-size: 0.78rem; }

@@ -455,7 +455,8 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     } finally { busy = false; update() }
   }
   function place() {
-    const name = document.querySelector("nav.navbar .navbar-title-text > a");
+    // the dashboard's name, not the MuckRock logo before it (Nov. 28: the logo links to muckrock.com)
+    const name = document.querySelector("nav.navbar .navbar-title-text > a:not(.fd-logo)");
     if (name && !name.dataset.fdHome) { name.dataset.fdHome = "1"; name.addEventListener("click", goHome); name.title = "Back to the overview" }
     const row = document.querySelector(".fd-linkrow"), copy = row && row.querySelector(":scope > .fd-copy");   // the sidebar row is drawn by "Copy link to this view"
     if (!copy || row.querySelector(":scope > .fd-reset")) return;
