@@ -271,6 +271,15 @@ div[class*="-swatches"] { font-family: var(--t-sans) !important; color: var(--t-
 .card-body:has(> .cell-output-display .qpage), .card-body:has(> .cell-output-display .overview) { padding-top: 3px; }
 /* and less room between the header and the page under it (was 17 px): the grid whose children are the header's grid and the card of the page */
 .bslib-grid:has(> .card.tabset .qpage), .bslib-grid:has(> .card.tabset .overview) { row-gap: 6px; }
+/* each layer tighter: under a card's last
+   line (10 -> 3 px), under the row of cards (18 -> 6), under a key (10 -> 4), between rows of charts (18 -> 8), and between
+   a chart's top rule and its title (12 -> 6) */
+.qpage .qcard { padding-bottom: 3px; }
+.qpage .qcards { margin-bottom: 6px; }
+.qpage .qlegend { margin-bottom: 4px; }
+.qpage .qcharts { margin-bottom: 8px; }
+.qpage .qcharts > div { padding-top: 6px; }
+.qpage .qnote { margin-bottom: 6px; }
 .overview > p.side-note { display: inline; margin: 0 1.2rem 0 0; font-size: 0.74rem; }
 .ofind.hl-strip .of-item { border-left-color: #78b7e2; color: #fff; }
 .ofind.hl-strip .of-hed { color: #fff; font-size: 1.02rem; line-height: 1.22; }
