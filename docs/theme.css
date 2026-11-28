@@ -125,6 +125,12 @@ body.noq .qhead { font-size: 2.6rem; line-height: 1.12; }
 .qsub { border-top-color: var(--t-hair); }
 .qlegend { color: var(--t-ink2); font-family: var(--t-sans); }
 .qlegend i { border-radius: 0; }
+/* (PM, Nov. 28) the main chart's legend: a name hides or shows its line; a hidden one is struck through and pale */
+.qlegend.qtoggle > span { cursor: pointer; user-select: none; padding: 1px 6px 1px 4px; border: 1px solid transparent; }
+.qlegend.qtoggle > span:hover { border-color: var(--t-hair); background: #f4f6f9; }
+.qlegend.qtoggle > span.off { opacity: 0.4; text-decoration: line-through; }
+.qlegend.qtoggle i.dash { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px) !important; color: #8a8f98; height: 3px; vertical-align: middle; }
+.qlegend.qtoggle > em { font-style: normal; color: var(--t-muted); font-size: 0.72rem; margin-left: auto; }
 svg[class^="plot-"] { font-family: var(--t-sans); }
 div[class*="-swatches"] { font-family: var(--t-sans) !important; color: var(--t-ink2); }
 
