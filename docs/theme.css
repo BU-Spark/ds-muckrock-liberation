@@ -280,6 +280,10 @@ div[class*="-swatches"] { font-family: var(--t-sans) !important; color: var(--t-
 .qpage .qcharts { margin-bottom: 8px; }
 .qpage .qcharts > div { padding-top: 6px; }
 .qpage .qnote { margin-bottom: 6px; }
+/* (Nov. 28, user) a chart's subtitle and a key's click hint live in the "i" after its title (stories.js) */
+.qfig-sub.fd-moved, .qtoggle > em.fd-moved { display: none; }
+figure.qfig > h6 { display: flex; align-items: center; gap: 8px; }
+figure.qfig > h6 .qfig-i { display: inline-block; flex: none; width: 17px; height: 17px; line-height: 15px; font-size: 0.7rem; font-weight: 400; cursor: help; letter-spacing: 0; }
 .overview > p.side-note { display: inline; margin: 0 1.2rem 0 0; font-size: 0.74rem; }
 .ofind.hl-strip .of-item { border-left-color: #78b7e2; color: #fff; }
 .ofind.hl-strip .of-hed { color: #fff; font-size: 1.02rem; line-height: 1.22; }

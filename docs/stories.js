@@ -518,9 +518,12 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
   const box = () => { if (!tip) { tip = document.createElement("div"); tip.className = "fd-tip"; tip.setAttribute("role", "tooltip"); document.body.appendChild(tip) } return tip };
   // under the element, or above it when there is no room below
   function place(t, el) {
-    const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
-    t.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) + "px";
-    t.style.top = (r.bottom + 6 + h > window.innerHeight - 8 && r.top - 6 - h > 8 ? r.top - 6 - h : r.bottom + 6) + "px";
+    // (Nov. 28) the page is drawn at a zoom (theme.css): positions on screen are worked out in screen pixels, then set in the
+    // page's own pixels (the box landed up and to the left by the zoom's factor)
+    const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    const r = el.getBoundingClientRect(), w = t.offsetWidth * z, h = t.offsetHeight * z;
+    t.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) / z + "px";
+    t.style.top = (r.bottom + 6 + h > window.innerHeight - 8 && r.top - 6 - h > 8 ? r.top - 6 - h : r.bottom + 6) / z + "px";
   }
   function show(el) { const t = box(); t.textContent = el.dataset.fdTip; t.style.display = "block"; place(t, el) }
   function hide() { if (tip) tip.style.display = "none"; pinned = null }
@@ -531,6 +534,26 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     if (el) { e.preventDefault(); e.stopPropagation(); if (pinned === el) hide(); else { show(el); pinned = el } } else if (pinned) hide() }, true);   // a click on it shows the text only (on a card, it does not open the card)
   document.addEventListener("keydown", e => { if (e.key === "Escape") hide() });
   window.addEventListener("scroll", () => { if (tip && tip.style.display === "block") hide() }, true);
+})();
+
+/* ---------- (Nov. 28, user: "can all of this go into an info mark? save the space") every chart's subtitle (who it is about,
+   how it is worked out, what a click does) moves into an "i" after the chart's title, shown on hover or click like the start
+   page's cards; so does the hint under a key that can be clicked ("Click a name to hide or show its line"). Charts redraw
+   their title when a button above them is used, so this runs again whenever the page changes ---------- */
+(function () {
+  function infoize() {
+    document.querySelectorAll("figure.qfig > h6").forEach(h6 => {
+      if (h6.querySelector(".qfig-i")) return;
+      const fig = h6.parentElement, sub = fig.querySelector(":scope > .qfig-sub"), hint = fig.querySelector(".qtoggle > em");
+      const text = [sub && sub.textContent.trim(), hint && hint.textContent.trim() + "."].filter(Boolean).join(" ");
+      if (!text) return;
+      const i = document.createElement("span"); i.className = "oc-i qfig-i"; i.textContent = "i"; i.setAttribute("role", "note");
+      i.setAttribute("aria-label", text); i.dataset.fdTip = text; h6.appendChild(i);
+      if (sub) sub.classList.add("fd-moved"); if (hint) hint.classList.add("fd-moved");
+    });
+  }
+  new MutationObserver(infoize).observe(document.documentElement, {childList: true, subtree: true});
+  document.addEventListener("DOMContentLoaded", infoize); infoize();
 })();
 
 /* ---------- What "Compare with" may hold (client meeting, Nov. 17). "All agencies (government total)" goes with anything.
