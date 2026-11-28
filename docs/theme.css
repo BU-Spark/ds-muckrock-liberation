@@ -92,6 +92,10 @@ html { zoom: 0.85; }
 .qhead .qpd { font-size: 0.85rem; }   /* (Nov. 28, user: the header took a third of the screen) smaller */
 /* (Nov. 28, user) the main chart and the chart by agency side by side, about 62:38; above each, the smaller question it answers */
 .qcharts.qduo { grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); align-items: start; }
+/* (Nov. 28, user) question 3 alone: its two charts side by side (about a third of the width each), the chart by agency at the right */
+.qcharts.qtrio { grid-template-columns: minmax(0, 66fr) minmax(0, 34fr); align-items: start; }
+.qpair2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 22px; align-items: start; }
+.qpair2 > .qfig .qfig-sub { min-height: 3.9em; }   /* the two subtitles take the same room, so the two charts start at the same height */
 /* (Nov. 28) question 3's figure in rows: a small heading over each row */
 .qtiers .qtier-h { display: flex; flex-wrap: wrap; gap: 2px 14px; font-family: var(--t-sans); font-size: 0.76rem; font-weight: 600; color: var(--t-ink2); margin: 0.55rem 0 0 4px; }
 .qtiers .qtier-h i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; }
