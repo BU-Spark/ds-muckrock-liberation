@@ -232,6 +232,26 @@ div[class*="-swatches"] { font-family: var(--t-sans) !important; color: var(--t-
 .of-dek { display: block; font-size: 0.73rem; line-height: 1.32; color: var(--t-muted); margin-top: 0.15rem; }
 .of-item:hover .of-hed { color: var(--t-accent-ink); }
 .od-text .of-lead { font-size: 1rem; color: var(--t-ink2); }
+/* (PM, Nov. 28: more intentional and eye-catching, as headlines) the five across the top on a navy band, larger, with
+   "How these are written" at the right of the band's title */
+.ofind.hl-strip { background: #21304a; border-top: 0; padding: 1rem 1.2rem 1.1rem; margin-bottom: 1.2rem; }
+.ofind.hl-strip .of-hrow { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0 1rem; }
+.ofind.hl-strip .of-how[open] { flex-basis: 100%; max-width: none; order: 2; }   /* open: under the title, the band's full width */
+.ofind.hl-strip .of-how[open] > summary { width: fit-content; margin: -2.6rem 0 0 auto; }   /* the button stays where it was, at the right */
+.ofind.hl-strip .of-h { color: #fff; font-size: 1.3rem; }
+.ofind.hl-strip .of-sub { color: #a4d0ec; }
+.ofind.hl-strip .of-item { border-left-color: #78b7e2; color: #fff; }
+.ofind.hl-strip .of-hed { color: #fff; font-size: 1.12rem; line-height: 1.25; }
+.ofind.hl-strip .of-item .of-hed::after { color: #a4d0ec; }
+.ofind.hl-strip .of-item:hover .of-hed { color: #a4d0ec; }
+.ofind.hl-strip .of-dek { color: #c9d6e6; font-size: 0.78rem; }
+.ofind.hl-strip .of-how { color: #dfe8f3; font-size: 0.8rem; max-width: 44rem; }
+.ofind.hl-strip .of-how > summary { cursor: pointer; white-space: nowrap; border: 1px solid #78b7e2; padding: 0.2rem 0.6rem; color: #fff; font-weight: 600; list-style: none; }
+.ofind.hl-strip .of-how > summary::before { content: "ⓘ "; }
+.ofind.hl-strip .of-how[open] > summary { background: #355a98; }
+.ofind.hl-strip .of-how-body { margin-top: 0.6rem; line-height: 1.45; }
+.ofind.hl-strip .of-how-body ol { padding-left: 1.2rem; margin: 0.4rem 0; }
+.ofind.hl-strip .of-how-body b { color: #fff; }
 /* a finding told in words: its paragraphs beside one chart, half and half */
 @media (min-width: 1251px) { .od-cols.os-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .od-cols.os-cols .os-text p { font-size: 0.92rem; line-height: 1.55; margin: 0.8rem 0 0; }   /* (bslib's .card-body p sets 0 and would win over two classes) */
@@ -245,7 +265,7 @@ div[class*="-swatches"] { font-family: var(--t-sans) !important; color: var(--t-
 /* each card is a square, or a little taller where its hover box needs it; the labels of a row get
    the same height and the chart takes the room left (c11, fit). Not stretched to the row, so the findings beside them cannot
    make them taller; less room under the chart than before (1.4rem) */
-.ocard.sq { aspect-ratio: 1 / 1; align-self: start; padding-bottom: 0.4rem; }
+.ocard.sq { aspect-ratio: auto; align-self: start; padding-bottom: 0.4rem; }   /* (PM, Nov. 28) height set by the fit in the page code: a square up to 236 px */
 .ocard.hl.sq { padding-bottom: 0.4rem; }
 .ocard.sq .oc-val { margin: 0.3rem 0 0.1rem; }
 /* question 4 compared (Nov. 26): one small chart per entry, one under the other; the chart by component beside them stays in view while they scroll */
