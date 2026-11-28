@@ -265,7 +265,12 @@ div[class*="-swatches"] { font-family: var(--t-sans) !important; color: var(--t-
 /* the band's title and its years on one line; less room above the band; the two notes
    under the cards on one line */
 .ofind.hl-strip .of-hrow > div:first-child { display: flex; align-items: baseline; gap: 0.7rem; flex-wrap: wrap; }
-.overview { margin-top: -0.9rem; }
+/* less padding above the start page and every question page. Not a
+   negative margin on the page: the output box around it scrolls (overflow: auto), so what goes above its top is cut off (the
+   cards' top lines and the top of their labels were) */
+.card-body:has(> .cell-output-display .qpage), .card-body:has(> .cell-output-display .overview) { padding-top: 3px; }
+/* and less room between the header and the page under it (was 17 px): the grid whose children are the header's grid and the card of the page */
+.bslib-grid:has(> .card.tabset .qpage), .bslib-grid:has(> .card.tabset .overview) { row-gap: 6px; }
 .overview > p.side-note { display: inline; margin: 0 1.2rem 0 0; font-size: 0.74rem; }
 .ofind.hl-strip .of-item { border-left-color: #78b7e2; color: #fff; }
 .ofind.hl-strip .of-hed { color: #fff; font-size: 1.02rem; line-height: 1.22; }
