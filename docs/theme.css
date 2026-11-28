@@ -178,6 +178,10 @@ div[class*="-swatches"] { font-family: var(--t-sans) !important; color: var(--t-
 .oc-label { font-family: var(--t-sans); color: var(--t-ink); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
 .oc-label .sub { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--t-muted); }
 .oc-chg, .oc-who { color: var(--t-muted); font-family: var(--t-sans); }
+/* (PM, Nov. 28) the year the number is for, then the change from the year before with an arrow */
+.oc-chg .oc-yr { font-weight: 700; color: var(--t-ink); }
+.oc-chg .oc-sep { margin: 0 0.35em; }
+.oc-chg .oc-arr { font-size: 0.7em; margin-right: 0.25em; vertical-align: 0.08em; }
 .oc-val { font-family: var(--t-sans); font-weight: 800; font-size: 2.5rem; letter-spacing: -0.045em; line-height: 1.05; color: var(--t-ink); margin: 0.45rem 0 0.15rem; }
 .oc-i { border-color: var(--t-line); color: var(--t-ink); border-radius: 0; }
 .oc-go, .od-close, .od-nav button { border: 1px solid var(--t-line); background: var(--t-bg); color: var(--t-ink); border-radius: 0; font-family: var(--t-sans); }
