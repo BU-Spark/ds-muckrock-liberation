@@ -86,6 +86,11 @@ body.noq .qhead { font-size: 2.6rem; line-height: 1.12; }
 .qhead .qasks > span { display: inline-flex; align-items: center; gap: 6px; }
 .qhead .qasks b { display: inline-grid; place-items: center; width: 18px; height: 18px; font-size: 0.68rem; font-weight: 700; color: #fff; background: var(--t-ink); }
 .qhead { font-size: 2rem; }
+.qhead .qpd { font-size: 0.85rem; }   /* smaller */
+/* (Nov. 28) the main chart and the chart by agency side by side, about 62:38; above each, the smaller question it answers */
+.qcharts.qduo { grid-template-columns: minmax(0, 62fr) minmax(0, 38fr); align-items: start; }
+.qask { display: flex; align-items: baseline; gap: 7px; font-family: var(--t-sans); font-size: 0.82rem; font-weight: 600; color: var(--t-ink2); margin: 0 0 0.35rem; }
+.qask b { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; font-size: 0.68rem; font-weight: 700; color: #fff; background: var(--t-ink); }
 .qhead .glance { background: var(--t-hover); color: var(--t-ink); border-radius: 0; border-left: 3px solid var(--t-accent); }
 .fd-link, .fd-link:hover, .fd-clear, .fd-clear:hover:not(:disabled) { color: var(--t-accent-ink) !important; text-decoration-color: currentColor; }
 .fd-acbar form[class^="oi-"] > label, .fd-acbar .cmp-label { font-family: var(--t-sans); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
