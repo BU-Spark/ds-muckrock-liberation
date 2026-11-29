@@ -493,8 +493,14 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     if (!when) return;
     const nav = document.querySelector("nav.navbar");
     if (nav && !nav.querySelector(".fd-updated")) {
-      const s = document.createElement("span"); s.className = "fd-updated"; s.dataset.fdTip = TIP;
-      s.textContent = `Data updated ${when}`; nav.appendChild(s);
+      const s = document.createElement("span"); s.className = "fd-updated";
+      if (progress) {   // how much of the last year is in (Nov. 29): a bar and a share, the numbers behind it in the tip
+        const p = document.createElement("span"); p.className = "fd-progress"; p.dataset.fdTip = progress.tip;
+        p.innerHTML = `FY${progress.year} reported <span class="fd-bar"><i style="width:${Math.min(progress.pct, 100)}%"></i></span> ${progress.pct}%`;
+        s.append(p, Object.assign(document.createElement("span"), {className: "fd-sep", textContent: "·"}));
+      }
+      const d = document.createElement("span"); d.dataset.fdTip = TIP; d.textContent = `Data updated ${when}`;
+      s.appendChild(d); nav.appendChild(s);
     }
     document.querySelectorAll(".fd-when:not([data-set])").forEach(el => { el.dataset.set = "1"; el.textContent = (el.dataset.pre || "") + when });
     // the guide's years and agency counts, from the data (Nov. 26), so they stay right after a refresh
@@ -507,7 +513,27 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     D.ids.FY.forEach((y, i) => { if (D.ids.level[i] !== "agency") return; per.set(y, (per.get(y) || 0) + 1); const a = D.ids.Agency[i]; (seen.get(a) || seen.set(a, new Set()).get(a)).add(y) });
     const ys = [...per.keys()].sort((a, b) => a - b), n = ys.length, all = [...seen.values()].filter(s => s.size === n).length, c = [...per.values()];
     if (n) span = {"fd-yrs": `FY${ys[0]}–FY${ys[n - 1]}`, "fd-range": `${Math.min(...c)}–${Math.max(...c)}`, "fd-cohort": `${all} that reported all ${n} years`};
+    if (n > 1) progress = lastYear(D, ys[n - 1]);
     place() }).catch(() => {});
+  // How much of the last fiscal year is in: the agencies that have filed for it ÷ the agencies
+  // that filed for the year before. Agencies close and new ones start, so a year can stay under 100% or go over it; the tip
+  // names them (up to eight of each), and the reader judges why.
+  let progress = null;
+  function lastYear(D, y) {
+    const now = new Set(), before = new Set();
+    D.ids.FY.forEach((fy, i) => {
+      if (D.ids.level[i] !== "agency") return;
+      if (fy === y) now.add(D.ids.Agency[i]);
+      if (fy === y - 1) before.add(D.ids.Agency[i]);
+    });
+    if (!before.size) return null;
+    const gone = [...before].filter(a => !now.has(a)).sort(), added = [...now].filter(a => !before.has(a)).sort();
+    const names = (list, what) => !list.length ? "" : ` ${what}: ${list.length <= 8 ? list.join("; ") : list.length + " agencies"}.`;
+    const tip = `${now.size} agencies have filed FY${y} reports; ${before.size} filed for FY${y - 1}.` +
+      names(gone, `Filed for FY${y - 1}, no FY${y} report`) + names(added, `New in FY${y}`) +
+      " An agency may not have filed yet, or may have closed; new agencies can take this over 100%.";
+    return {year: y, pct: Math.round(now.size / before.size * 100), tip};
+  }
   new MutationObserver(place).observe(document.documentElement, {childList: true, subtree: true});
 })();
 
