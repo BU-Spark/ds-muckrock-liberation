@@ -493,8 +493,15 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     if (!when) return;
     const nav = document.querySelector("nav.navbar");
     if (nav && !nav.querySelector(".fd-updated")) {
-      const s = document.createElement("span"); s.className = "fd-updated"; s.dataset.fdTip = TIP;
-      s.textContent = `Data updated ${when}`; nav.appendChild(s);
+      const s = document.createElement("span"); s.className = "fd-updated";
+      if (progress) {   // how much of the last year is in (Nov. 29): a bar and a share, the numbers behind it in the tip
+        const p = document.createElement("span"); p.className = "fd-progress"; p.tabIndex = 0; p.setAttribute("aria-haspopup", "dialog");
+        p.innerHTML = `FY${progress.year} reported <span class="fd-bar"><i style="width:${Math.min(progress.pct, 100)}%"></i></span> ${progress.pct}%`;
+        s.append(p, Object.assign(document.createElement("span"), {className: "fd-sep", textContent: "·"}));
+        progressCard(p);
+      }
+      const d = document.createElement("span"); d.dataset.fdTip = TIP; d.textContent = `Data updated ${when}`;
+      s.appendChild(d); nav.appendChild(s);
     }
     document.querySelectorAll(".fd-when:not([data-set])").forEach(el => { el.dataset.set = "1"; el.textContent = (el.dataset.pre || "") + when });
     // the guide's years and agency counts, from the data (Nov. 26), so they stay right after a refresh
@@ -507,7 +514,65 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     D.ids.FY.forEach((y, i) => { if (D.ids.level[i] !== "agency") return; per.set(y, (per.get(y) || 0) + 1); const a = D.ids.Agency[i]; (seen.get(a) || seen.set(a, new Set()).get(a)).add(y) });
     const ys = [...per.keys()].sort((a, b) => a - b), n = ys.length, all = [...seen.values()].filter(s => s.size === n).length, c = [...per.values()];
     if (n) span = {"fd-yrs": `FY${ys[0]}–FY${ys[n - 1]}`, "fd-range": `${Math.min(...c)}–${Math.max(...c)}`, "fd-cohort": `${all} that reported all ${n} years`};
+    if (n > 1) progress = lastYear(D, ys[n - 1]);
     place() }).catch(() => {});
+  // How much of the last fiscal year is in (Nov. 29, as the user chose): the agencies that have filed for it ÷ the agencies
+  // that filed for the year before. Agencies close and new ones start, so a year can stay under 100% or go over it; the card
+  // names them, and the reader judges why.
+  let progress = null;
+  function lastYear(D, y) {
+    const now = new Set(), before = new Set();
+    D.ids.FY.forEach((fy, i) => {
+      if (D.ids.level[i] !== "agency") return;
+      if (fy === y) now.add(D.ids.Agency[i]);
+      if (fy === y - 1) before.add(D.ids.Agency[i]);
+    });
+    if (!before.size) return null;
+    return {year: y, pct: Math.round(now.size / before.size * 100), now: now.size, before: before.size,
+            gone: [...before].filter(a => !now.has(a)).sort(), added: [...now].filter(a => !before.has(a)).sort()};
+  }
+  // The card under "FY… reported": how the share is worked out, then a button for each list of agencies (no report this
+  // year; new this year), which opens the list in the card, scrolling inside it. The card opens on hover and stays open
+  // while the pointer is on it or on its line; a click on the line keeps it open until a click outside or Esc.
+  function progressCard(el) {
+    const P = progress;
+    document.querySelectorAll(".fd-prog-pop").forEach(x => x.remove());
+    const pop = document.createElement("div"); pop.className = "fd-prog-pop"; pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", `How much of FY${P.year} is in`);
+    const add = (tag, cls, text) => { const x = document.createElement(tag); x.className = cls; x.textContent = text; pop.appendChild(x); return x };
+    add("div", "fd-prog-h", `FY${P.year} reported: ${P.pct}%`);
+    add("div", "fd-prog-f", `Agencies that have filed FY${P.year} reports ÷ agencies that filed for FY${P.year - 1}`);
+    add("div", "fd-prog-n", `${P.now} ÷ ${P.before} = ${P.pct}%`);
+    add("p", "fd-prog-p", "An agency with no report may not have filed yet, or may have closed. New agencies can take this over 100%.");
+    let place = () => {};
+    for (const [names, what] of [[P.gone, `with no FY${P.year} report`], [P.added, `new in FY${P.year}`]]) {
+      if (!names.length) continue;
+      const label = `See the ${names.length} ${names.length === 1 ? "agency" : "agencies"} ${what}`;
+      const b = add("button", "fd-prog-more", label + " ▾"), ul = add("ul", "fd-prog-list", "");
+      b.type = "button"; b.setAttribute("aria-expanded", "false"); ul.hidden = true;
+      names.forEach(a => { const li = document.createElement("li"); li.textContent = a; ul.appendChild(li) });
+      b.addEventListener("click", () => { ul.hidden = !ul.hidden; b.setAttribute("aria-expanded", String(!ul.hidden)); b.textContent = ul.hidden ? label + " ▾" : "Hide the list ▴"; place() });
+    }
+    document.body.appendChild(pop);
+    // under the line, its right edge on the line's, inside the window; the page is drawn at a zoom (theme.css), so screen
+    // pixels are turned into the page's own, as for the short explanations
+    place = () => {
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, r = el.getBoundingClientRect(), w = pop.offsetWidth * z;
+      pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) / z + "px";
+      pop.style.top = (r.bottom + 6) / z + "px";
+    };
+    let pinned = false, timer = null;
+    const open = () => { clearTimeout(timer); pop.style.display = "block"; place() };
+    const close = () => { clearTimeout(timer); pop.style.display = "none"; pinned = false };
+    const later = () => { if (!pinned) { clearTimeout(timer); timer = setTimeout(close, 300) } };
+    el.addEventListener("pointerenter", open); el.addEventListener("pointerleave", later);
+    pop.addEventListener("pointerenter", () => clearTimeout(timer)); pop.addEventListener("pointerleave", later);
+    el.addEventListener("click", () => { if (pinned) close(); else { open(); pinned = true } });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click() } });
+    document.addEventListener("click", e => { if (pinned && !pop.contains(e.target) && !el.contains(e.target)) close() });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && pop.style.display === "block") close() });
+    window.addEventListener("scroll", e => { if (pop.style.display === "block" && !pop.contains(e.target)) close() }, true);   // not when its list scrolls
+  }
   new MutationObserver(place).observe(document.documentElement, {childList: true, subtree: true});
 })();
 
