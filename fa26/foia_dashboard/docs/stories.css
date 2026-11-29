@@ -126,7 +126,17 @@ nav.navbar .navbar-title-text > a { cursor: pointer; }
 .fd-updated .fd-sep { margin: 0 0.5em; opacity: 0.6; }
 .fd-progress .fd-bar { display: inline-block; width: 3.2rem; height: 0.4rem; margin: 0 0.3em; border-radius: 0.2rem; background: rgba(255,255,255,0.22); vertical-align: middle; overflow: hidden; }
 .fd-progress .fd-bar i { display: block; height: 100%; background: currentColor; }
-.fd-tip.fd-tip-list { white-space: pre-line; max-width: 400px; }   /* the progress tip: one agency a line */
+.fd-progress { cursor: pointer; }
+/* the card under "FY… reported" (stories.js): as dark as the short explanations, its lists scrolling inside it */
+.fd-prog-pop { position: fixed; z-index: 3000; display: none; width: 340px; padding: 10px 12px; background: var(--t-ink, #21304a); color: #fff;
+  font-size: 0.8rem; line-height: 1.45; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); text-align: left; }
+.fd-prog-pop .fd-prog-h { font-weight: 700; }
+.fd-prog-pop .fd-prog-f { margin-top: 4px; }
+.fd-prog-pop .fd-prog-n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.fd-prog-pop .fd-prog-p { margin: 6px 0 2px; opacity: 0.85; }
+.fd-prog-pop .fd-prog-more { display: block; margin: 6px 0 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+.fd-prog-pop .fd-prog-list { max-height: 10.5em; overflow-y: auto; margin: 4px 0 0; padding: 4px 8px 4px 1.4em; background: rgba(255, 255, 255, 0.08); }
+.fd-prog-pop .fd-prog-list li { margin: 1px 0; }
 @media (max-width: 880px) { .fd-credit { display: none; } }   /* no room for the credit next to the date */
 @media (max-width: 600px) { .fd-updated { position: static; transform: none; flex-basis: 100%; padding: 0 0 0.3rem 1rem; font-size: 0.75rem; } }   /* phones: the date on a line of its own */
 
