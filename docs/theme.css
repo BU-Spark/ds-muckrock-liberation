@@ -80,6 +80,9 @@ body.noq .qhead { font-size: 2rem; line-height: 1.12; }   /* (Nov. 28, user: the
 /* (Nov. 28, user: at 100% the start page did not fit the screen, open or folded) everything drawn at 85%, text, charts and
    spaces alike, as the browser's own zoom would; the page code divides the window's width by this to size its charts */
 html { zoom: 0.85; }
+/* (Nov. 29) the zoom shrinks the sidebar's cap of 100vh too, so it stopped about 100 px above the window's foot (a white band,
+   and the stamp at its foot cut in two); the cap in the page's own pixels reaches the foot again */
+.bslib-sidebar-layout > .sidebar { max-height: calc(100vh / 0.85); }
 .qhead .qnum { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--t-label); margin: 0 0 0.45rem; }
 .qhead .sel, .qhead .glance, .qhead .warn, .qhead .fd-open, .qhead .fd-link { font-family: var(--t-sans); letter-spacing: 0; }
 .qhead .sel { font-size: 0.85rem; font-weight: 400; color: var(--t-muted); margin-top: 0.5rem; }

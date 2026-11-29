@@ -737,3 +737,44 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
   ["input", "change", "click"].forEach(e => document.addEventListener(e, () => later(), true));
   setInterval(() => { if (putBack.length && Date.now() - putBackAt >= 8000) check() }, 1000);   // let the "Put back" note go after a while
 })();
+
+/* ---------- A stamp at the foot of the sidebar (Nov. 29): the dashboard is part of the Data Liberation Project, which
+   MuckRock runs with Big Local News (the project description: "This project sits within the Data Liberation Project").
+   Its logo is theirs, dlp-logo.svg from data-liberation-project.org; a click opens their site. Drawn as an ink stamp:
+   "THE DATA LIBERATION PROJECT" round the top between two rings, three stars at the bottom, the logo in its own colours,
+   tilted; straight on hover. (A one-colour version was tried; the user kept the logo's colours.) ---------- */
+(function () {
+  const SVG = `<svg viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <path id="fd-stamp-top" d="M 29.9 140.5 A 81 81 0 1 1 170.1 140.5"/>
+      <path id="fd-stamp-bottom" d="M 36.4 163.6 A 90 90 0 0 0 163.6 163.6"/>
+      <filter id="fd-stamp-ink" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.5" result="holes"/>
+        <feComposite in="d" in2="holes" operator="in"/>
+      </filter>
+    </defs>
+    <g class="fd-stamp-ink" filter="url(#fd-stamp-ink)">
+      <circle cx="100" cy="100" r="95" fill="none" stroke-width="3.2"/>
+      <circle cx="100" cy="100" r="71" fill="none" stroke-width="1.4"/>
+      <text class="fd-stamp-t"><textPath href="#fd-stamp-top" startOffset="50%" text-anchor="middle">THE DATA LIBERATION PROJECT</textPath></text>
+      <text class="fd-stamp-s"><textPath href="#fd-stamp-bottom" startOffset="50%" text-anchor="middle">★ ★ ★</textPath></text>
+    </g>
+    <image class="fd-stamp-logo" href="dlp-logo.svg" x="32" y="32" width="136" height="136"/>
+  </svg>`;
+  function put() {
+    const side = document.querySelector("aside.sidebar > .html-fill-container");
+    if (!side || side.querySelector(".fd-stamp")) return;
+    // a wrapper holds the room under it (padding, which stays when the sidebar is short and scrolls; a margin did not)
+    const wrap = document.createElement("div"); wrap.className = "fd-stamp-wrap";
+    const a = document.createElement("a");
+    a.className = "fd-stamp"; a.href = "https://www.data-liberation-project.org/"; a.target = "_blank"; a.rel = "noopener";
+    a.title = "Part of the Data Liberation Project, run by MuckRock and Big Local News (opens its site in a new tab)";
+    a.setAttribute("aria-label", a.title);
+    a.innerHTML = SVG;
+    wrap.appendChild(a); side.appendChild(wrap);
+  }
+  put();
+  new MutationObserver(put).observe(document.documentElement, {childList: true, subtree: true});
+})();
