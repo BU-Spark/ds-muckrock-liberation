@@ -126,6 +126,7 @@ nav.navbar .navbar-title-text > a { cursor: pointer; }
 .fd-updated .fd-sep { margin: 0 0.5em; opacity: 0.6; }
 .fd-progress .fd-bar { display: inline-block; width: 3.2rem; height: 0.4rem; margin: 0 0.3em; border-radius: 0.2rem; background: rgba(255,255,255,0.22); vertical-align: middle; overflow: hidden; }
 .fd-progress .fd-bar i { display: block; height: 100%; background: currentColor; }
+.fd-tip.fd-tip-list { white-space: pre-line; max-width: 400px; }   /* the progress tip: one agency a line */
 @media (max-width: 880px) { .fd-credit { display: none; } }   /* no room for the credit next to the date */
 @media (max-width: 600px) { .fd-updated { position: static; transform: none; flex-basis: 100%; padding: 0 0 0.3rem 1rem; font-size: 0.75rem; } }   /* phones: the date on a line of its own */
 

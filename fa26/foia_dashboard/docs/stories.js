@@ -495,7 +495,7 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     if (nav && !nav.querySelector(".fd-updated")) {
       const s = document.createElement("span"); s.className = "fd-updated";
       if (progress) {   // how much of the last year is in (Nov. 29): a bar and a share, the numbers behind it in the tip
-        const p = document.createElement("span"); p.className = "fd-progress"; p.dataset.fdTip = progress.tip;
+        const p = document.createElement("span"); p.className = "fd-progress"; p.dataset.fdTip = progress.tip; p.dataset.fdTipList = "";
         p.innerHTML = `FY${progress.year} reported <span class="fd-bar"><i style="width:${Math.min(progress.pct, 100)}%"></i></span> ${progress.pct}%`;
         s.append(p, Object.assign(document.createElement("span"), {className: "fd-sep", textContent: "·"}));
       }
@@ -517,7 +517,7 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     place() }).catch(() => {});
   // How much of the last fiscal year is in: the agencies that have filed for it ÷ the agencies
   // that filed for the year before. Agencies close and new ones start, so a year can stay under 100% or go over it; the tip
-  // names them (up to eight of each), and the reader judges why.
+  // lists them, one name a line (up to ten of each, then how many more), and the reader judges why.
   let progress = null;
   function lastYear(D, y) {
     const now = new Set(), before = new Set();
@@ -528,10 +528,11 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     });
     if (!before.size) return null;
     const gone = [...before].filter(a => !now.has(a)).sort(), added = [...now].filter(a => !before.has(a)).sort();
-    const names = (list, what) => !list.length ? "" : ` ${what}: ${list.length <= 8 ? list.join("; ") : list.length + " agencies"}.`;
+    const list = (names, head) => !names.length ? "" : `\n\n${head} (${names.length}):\n` +
+      names.slice(0, 10).map(a => "• " + a).join("\n") + (names.length > 10 ? `\n… and ${names.length - 10} more` : "");
     const tip = `${now.size} agencies have filed FY${y} reports; ${before.size} filed for FY${y - 1}.` +
-      names(gone, `Filed for FY${y - 1}, no FY${y} report`) + names(added, `New in FY${y}`) +
-      " An agency may not have filed yet, or may have closed; new agencies can take this over 100%.";
+      list(gone, `Filed for FY${y - 1}, no FY${y} report`) + list(added, `New in FY${y}`) +
+      "\n\nAn agency may not have filed yet, or may have closed; new agencies can take this over 100%.";
     return {year: y, pct: Math.round(now.size / before.size * 100), tip};
   }
   new MutationObserver(place).observe(document.documentElement, {childList: true, subtree: true});
@@ -551,7 +552,7 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     t.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left)) / z + "px";
     t.style.top = (r.bottom + 6 + h > window.innerHeight - 8 && r.top - 6 - h > 8 ? r.top - 6 - h : r.bottom + 6) / z + "px";
   }
-  function show(el) { const t = box(); t.textContent = el.dataset.fdTip; t.style.display = "block"; place(t, el) }
+  function show(el) { const t = box(); t.textContent = el.dataset.fdTip; t.classList.toggle("fd-tip-list", "fdTipList" in el.dataset); t.style.display = "block"; place(t, el) }
   function hide() { if (tip) tip.style.display = "none"; pinned = null }
   const at = e => e.target && e.target.closest ? e.target.closest("[data-fd-tip]") : null;
   document.addEventListener("pointerover", e => { const el = at(e); if (el && !pinned) show(el) });
