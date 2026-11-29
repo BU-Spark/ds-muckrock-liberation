@@ -212,3 +212,14 @@ body:has(.odetail.fd-story:not([hidden])) .qhead > .fd-qstory { display: block; 
 .fd-parked-h { margin-right: 2px; }
 .fd-parked .fd-parked-chip { opacity: 0.6; border-style: dashed; text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, 0.35); }
 .fd-parked-t { flex-basis: 100%; }
+/* the Data Liberation Project stamp at the foot of the sidebar (stories.js); 50px clear of the foot, where the browser shows a
+   link's address on hover, which covered its stars */
+.fd-stamp-wrap { flex: none; margin-top: auto; padding: 10px 0 50px; display: flex; justify-content: center; }
+.fd-stamp { display: block; width: 136px; color: #36453F;
+  transform: rotate(-9deg); opacity: 0.95; transition: transform 0.25s ease, opacity 0.25s ease; }
+.fd-stamp:hover, .fd-stamp:focus-visible { transform: rotate(0deg) scale(1.04); opacity: 1; }
+.fd-stamp svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fd-stamp .fd-stamp-ink circle { stroke: currentColor; }
+.fd-stamp .fd-stamp-ink text { fill: currentColor; font-family: var(--t-sans, "Inter", sans-serif); }
+.fd-stamp .fd-stamp-t { font-size: 16px; font-weight: 800; letter-spacing: 0.06em; }
+.fd-stamp .fd-stamp-s { font-size: 14px; letter-spacing: 0.3em; }
