@@ -93,11 +93,23 @@ index = {r["id"]: r for r in json.load(open(os.path.join(API_DIR, "_index.json")
 
 
 def table_name(site, fy):
+    """The agency table's spelling of the site's name in that year; for a year the agency table does not have yet
+    (a new fiscal year), the latest year that has the agency; for an agency it does not have, the site's own name."""
+    same = lambda n: low(n) == low(site) or low(site).replace("us", "", 1) == low(n)
     if site in table_names[fy]:
         return site
-    hit = [n for n in table_names[fy] if low(n) == low(site) or low(site).replace("us", "", 1) == low(n)]
-    assert len(hit) == 1, (site, fy, hit)
-    return hit[0]
+    hit = [n for n in table_names[fy] if same(n)]
+    assert len(hit) <= 1, (site, fy, hit)
+    if hit:
+        return hit[0]
+    for y in sorted(table_names, reverse=True):
+        hit = [n for n in table_names[y] if n == site] or [n for n in table_names[y] if same(n)]
+        if len(hit) == 1:
+            if hit[0] != site:
+                print(f"note: FY{fy} {site}: written {hit[0]}, as in FY{y} of the agency table", flush=True)
+            return hit[0]
+    print(f"note: FY{fy} {site}: not in the agency table, written as foia.gov writes it", flush=True)
+    return site
 
 
 # ---------- one report ----------

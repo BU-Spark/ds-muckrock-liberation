@@ -1,0 +1,71 @@
+# Updates the dashboard's data from the foia.gov API once a month with pipeline/update.py: reports filed late or
+# corrected for the years already shown, and the next fiscal year once the Department of Homeland Security has filed
+# its report for it. If a check fails, nothing is committed and the run fails (GitHub emails the repository owner).
+# Otherwise data/ and docs/data/foia.json are committed (the page's "Data updated" date moves even when no figure
+# changed, as the date of the last check) and GitHub Pages redeploys.
+# Needs the repository secret FOIA_API_KEY: a free key from api.data.gov.
+
+name: Update data from foia.gov
+
+on:
+  schedule:
+    - cron: "30 12 2 * *"     # the 2nd of every month, 12:30 UTC
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "Also download again (e.g. 2024 2025, or all: about 2 hours). The year after the last one is added even before Homeland Security has filed."
+        required: false
+        default: ""
+      dry_run:
+        description: "Dry run: check and show the summary, commit nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pandas
+
+      - name: Download from foia.gov, check, rebuild
+        id: update
+        env:
+          FOIA_API_KEY: ${{ secrets.FOIA_API_KEY }}
+          YEARS: ${{ inputs.years }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -f
+          if ! [[ "$YEARS" =~ ^[0-9\ ]*$ || "$YEARS" == "all" ]]; then echo "years: years separated by spaces, or all"; exit 1; fi
+          args=()
+          if [ -n "$YEARS" ]; then args+=(--years $YEARS); fi
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          python pipeline/update.py "${args[@]}"
+
+      - name: Commit and redeploy
+        if: ${{ !inputs.dry_run }}
+        env:
+          MESSAGE: ${{ steps.update.outputs.message }}
+        run: |
+          git add data/*.csv docs/data/foia.json
+          if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "$MESSAGE"
+          git push
+          curl -s -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds"

@@ -105,6 +105,8 @@ def main(components_csv, types_csv, mapping_csv, out):
     if renamed.any():
         print("renamed agencies:", {k: int(v) for k, v in c.loc[renamed, "Agency"].value_counts().items()}, "rows ->", RENAMED)
     c["Agency"] = c["Agency"].replace(RENAMED)
+    # the rows in year and agency order again (stable), so a renamed agency's rows sit where they did under its old name
+    c = c.iloc[(c["Fiscal Year"] + "\x00" + c["Agency"]).argsort(kind="stable")].reset_index(drop=True)
     types = pd.read_csv(types_csv, dtype=str, keep_default_na=False)
     mapping = pd.read_csv(mapping_csv, dtype=str, keep_default_na=False)
     by_no = {r["No."].zfill(2): r for _, r in types.iterrows()}
