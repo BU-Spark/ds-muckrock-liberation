@@ -1,0 +1,61 @@
+# Rebuilds docs/data/foia.json from the team repository's component table once a month, the day after the
+# team repository's yearly update runs. It commits only when a figure changed; GitHub Pages then redeploys.
+
+name: Refresh dashboard data
+
+on:
+  schedule:
+    - cron: "30 12 2 * *"     # the 2nd of every month, 12:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+env:
+  SOURCE_REPO: BU-Spark/ds-muckrock-liberation
+  SOURCE_BRANCH: fa26-dev      # change to main once the fa26 folder is merged into main there
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ env.SOURCE_BRANCH }}
+          path: source
+          sparse-checkout: |
+            fa26/dataset/component_level
+            fa26/dataset/data_type_map.csv
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pandas
+
+      - name: Rebuild foia.json
+        run: |
+          cp docs/data/foia.json /tmp/foia_old.json
+          python pipeline/prep.py --components source/fa26/dataset/component_level/component_master_no_03_06_11.csv \
+            --types source/fa26/dataset/data_type_map.csv --mapping pipeline/column_mapping.csv --out docs/data
+
+      - name: Commit if a figure changed
+        run: |
+          if python tools/same_data.py /tmp/foia_old.json docs/data/foia.json; then
+            git checkout -- docs/data/foia.json
+            exit 0
+          fi
+          cp source/fa26/dataset/component_level/*.csv data/
+          cp source/fa26/dataset/data_type_map.csv data/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data/foia.json data/
+          git commit -m "Data refresh from ${SOURCE_REPO} (${SOURCE_BRANCH})"
+          git push
+          curl -s -X POST -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/pages/builds"
