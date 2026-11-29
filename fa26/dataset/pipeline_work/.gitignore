@@ -1,0 +1,5 @@
+# Raw API downloads and the build area are large and can be re-made, so they are
+# not committed. Reports stay in git so each update has a record of its checks.
+raw_api/
+staging/
+last_run_summary.md
