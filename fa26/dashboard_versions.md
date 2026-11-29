@@ -1,0 +1,10 @@
+# Dashboard versions
+
+This branch keeps each version of the dashboard in its own folder, with its commit history, as a record of the work. Only the latest version, v4d, is meant to be merged.
+
+| Folder | Dates (2026) | What it is | Live page |
+|---|---|---|---|
+| `dashboard_v4` | Nov. 13–14 | Storylines on the start page, opened step by step, and a guide (branch `exploring-storyline-display`; the live page is the earlier `main`) | https://crazythursv50.github.io/foia-dashboard-v4/ |
+| `dashboard_v4b` | Nov. 14–26 | One page for each of the six guiding questions; shown at the Nov. 17 client meeting | https://crazythursv50.github.io/client-meeting-1117/ |
+| `dashboard_v4c` | Nov. 26–28 | v4b with five findings, "What the reports show", on the start page; the version the PM reviewed | https://crazythursv50.github.io/foia-dashboard-v4c/ |
+| `dashboard_v4d` | Nov. 28–29 | After the PM's feedback: compared entries on one chart, subject titles, the MuckRock logo, a monthly data refresh | https://crazythursv50.github.io/DS701-Muckrock-Foia-project-dashboard/ |
