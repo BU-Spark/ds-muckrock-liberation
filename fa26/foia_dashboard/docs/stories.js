@@ -24,7 +24,7 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
       <section><h3>Choosing what you see</h3>
         <dl><dt>Agency (under the title, with Component and Compare with)</dt><dd>“All agencies (government total)”, or one agency. “Hide choices” folds this row to one line that says what is chosen; clicking the question's number (“Question 1”, or “Overview”) does the same for the title and the years. Both give the charts more room.</dd>
           <dt>Component</dt><dd>An office inside the agency you picked.</dd>
-          <dt>Fiscal years (top right)</dt><dd>Pick All years, Last 10, Last 5 or the latest year; or drag the two handles on the year slider (the charts follow when you let go). Clicking a year moves the nearer handle there; double-clicking a year shows that year only. The numbers in the cards and the charts by agency are for the last year chosen.</dd>
+          <dt>Fiscal years (top right)</dt><dd>Pick All years, Last 10, Last 5 or the latest year; or drag the two handles on the year slider (the charts follow when you let go). Clicking a year, or the bar above it, moves the nearer handle there; double-clicking a year shows that year only. The numbers in the cards and the charts by agency are for the last year chosen.</dd>
           <dt>Compare with (up to 5)</dt><dd>Adds agencies or components to compare: the cards get a row for each, and the main chart has a line for each, all on one chart (bars when one year is chosen; on Question 4, a bar for each, side by side, while the exemptions show one at a time, picked under “Showing”). Click a name in a chart’s legend to hide or show it. With a component chosen, its agency’s total is added as a grey dashed line. × removes one. Agencies can be compared with each other; a component only within its own agency, with the agency’s total or its other components, because components differ too much in size and make-up from one agency to the next. To compare with all agencies, choose “All agencies (government total)” as the Agency. Choices that do not fit are greyed out. With a component chosen above, the first list is set to its agency; with an agency chosen, it starts on that agency, to add its components. The charts by agency mark the ones compared, and “Ranked within”, above them, switches to the agency of one compared, to see its components.</dd>
           <dt>Agencies added up in the total</dt><dd>All reporting agencies (<span class="fd-range">71–122</span> a year), or only the <span class="fd-cohort">70 that reported all 18 years</span>, so a total does not grow just because more agencies report.</dd></dl>
 </section>
@@ -74,7 +74,7 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
 
   // ---- fiscal years: presets and a slider with two handles, one for the first year and one for the last. The handles may pass
   // each other (the lower one is the first year); both on one year = that year only. The charts follow when a handle is let go.
-  // Clicking a year moves the nearer handle there; double-clicking a year shows that year only.
+  // Clicking a year (or the bar above it) moves the nearer handle there; double-clicking a year shows that year only.
   const yearBox = () => document.querySelector(".years");
   const yearSel = () => { const w = yearBox(); return w ? [...w.querySelectorAll("select")] : [] };
   function buildYears(card) {
@@ -104,11 +104,20 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     hs.forEach(h => { h.addEventListener("input", () => paint(...shown()));   // moving: only the slider changes
       h.addEventListener("change", () => { const [lo, hi] = shown(), [clo, chi] = cur(); if (lo !== clo || hi !== chi) set(lo, hi); else draw() }) });   // let go (or a key): the charts follow
     let clickTimer = null;
-    box.querySelectorAll(".tl-t").forEach(t => {
-      t.onclick = () => { const y = +t.dataset.y; clearTimeout(clickTimer);
-        clickTimer = setTimeout(() => { const [lo, hi] = cur();   // the nearer handle moves; outside the range, the end on that side
-          if (y < lo) set(y, hi); else if (y > hi) set(lo, y); else if (y - lo <= hi - y) set(y, hi); else set(lo, y) }, 220) };
-      t.ondblclick = () => { clearTimeout(clickTimer); set(+t.dataset.y, +t.dataset.y) } });
+    const pickOne = y => { clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => { const [lo, hi] = cur();   // the nearer handle moves; outside the range, the end on that side
+        if (y < lo) set(y, hi); else if (y > hi) set(lo, y); else if (y - lo <= hi - y) set(y, hi); else set(lo, y) }, 220) };
+    const onlyOne = y => { clearTimeout(clickTimer); set(y, y) };
+    box.querySelectorAll(".tl-t").forEach(t => { t.onclick = () => pickOne(+t.dataset.y); t.ondblclick = () => onlyOne(+t.dataset.y) });
+    // the bar works as the year under it does (PM, Nov. 29): the year whose label is nearest the pointer
+    const track = box.querySelector(".tl-track");
+    const yearAt = x => { let best = null, d = Infinity;
+      box.querySelectorAll(".tl-t").forEach(t => { const r = t.getBoundingClientRect(), dx = Math.abs(r.left + r.width / 2 - x); if (dx < d) { d = dx; best = +t.dataset.y } });
+      return best };
+    let fromHandle = false;   // a press on a handle is a drag; let go off the handle, the browser still sends a click to the bar
+    track.addEventListener("pointerdown", e => { fromHandle = e.target.classList.contains("tl-h") });
+    track.addEventListener("click", e => { if (fromHandle) return; const y = yearAt(e.clientX); if (y != null) pickOne(y) });
+    track.addEventListener("dblclick", e => { if (fromHandle) return; const y = yearAt(e.clientX); if (y != null) onlyOne(y) });
     yearSel().forEach(s => s.addEventListener("change", draw));
     card.classList.add("fd-has-tl"); (card.querySelector(".card-body") || card).appendChild(box);
     yearBox().classList.add("fd-hidden");   // the two dropdowns stay in the page, hidden
