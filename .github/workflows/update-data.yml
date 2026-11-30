@@ -1,4 +1,4 @@
-# Updates the dashboard's data from the foia.gov API once a month with pipeline/update.py: reports filed late or
+# Updates the dashboard's data from the foia.gov API twice a month (the 1st and the 15th) with pipeline/update.py: reports filed late or
 # corrected for the years already shown, and the next fiscal year once the Department of Homeland Security has filed
 # its report for it. If a check fails, nothing is committed and the run fails (GitHub emails the repository owner).
 # Otherwise data/ and docs/data/foia.json are committed (the page's "Data updated" date moves even when no figure
@@ -9,7 +9,7 @@ name: Update data from foia.gov
 
 on:
   schedule:
-    - cron: "30 12 2 * *"     # the 2nd of every month, 12:30 UTC
+    - cron: "30 12 1,15 * *"  # the 1st and the 15th of every month, 12:30 UTC
   workflow_dispatch:
     inputs:
       years:
