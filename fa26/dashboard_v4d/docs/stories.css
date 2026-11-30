@@ -78,7 +78,7 @@
 .tl-label { margin-left: auto; font-size: 0.8rem; color: #55544f; white-space: nowrap; }
 /* the year slider: two range inputs on one track; only their handles take the pointer, so either can be dragged */
 .tl-slider { --th: 20px; }
-.tl-track { position: relative; height: 28px; }
+.tl-track { position: relative; height: 28px; cursor: pointer; }   /* a click on the bar moves the nearer handle */
 .tl-rail { position: absolute; left: calc(var(--th) / 2); right: calc(var(--th) / 2); top: 11px; height: 6px; border-radius: 3px; background: #e3e7ee; }
 .tl-fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: #4582CC; }
 .tl-h { position: absolute; inset: 0; width: 100%; height: 28px; margin: 0; padding: 0; background: none; -webkit-appearance: none; appearance: none; pointer-events: none; }
