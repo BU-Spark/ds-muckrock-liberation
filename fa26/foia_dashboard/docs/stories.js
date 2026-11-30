@@ -544,7 +544,7 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     add("div", "fd-prog-f", `Agencies that have filed FY${P.year} reports ÷ agencies that filed for FY${P.year - 1}`);
     add("div", "fd-prog-n", `${P.now} ÷ ${P.before} = ${P.pct}%`);
     add("p", "fd-prog-p", "An agency with no report may not have filed yet, or may have closed. New agencies can take this over 100%.");
-    add("p", "fd-prog-p", "A new fiscal year comes in once the Department of Homeland Security has filed; agencies that file later are added at the monthly update.");
+    add("p", "fd-prog-p", "A new fiscal year comes in once the Department of Homeland Security has filed; agencies that file later are added at the next update (the 1st and the 15th of each month).");
     let place = () => {};
     for (const [names, what] of [[P.gone, `with no FY${P.year} report`], [P.added, `new in FY${P.year}`]]) {
       if (!names.length) continue;
