@@ -10,12 +10,12 @@ Federal agencies' annual FOIA reports provide data for exploring these questions
 
 ### What questions does this guide answer?
 
-1. **How have request volumes changed, and are agencies keeping pace?** Compare requests received and processed, their growth over time, and their distribution across agencies.
-2. **How long does processing take?** Explore simple, complex, and expedited requests, including the share completed within 20 working days.
-3. **How have staffing, costs, and backlogs changed together?** Examine resource trends and whether staffing increases accompany higher processing volumes or lower backlogs.
-4. **What outcomes do requests receive?** Understand full grants, partial grants, denials, other closures, and the use of exemptions.
-5. **Do appeals change agency decisions?** Examine appeal outcomes and how the choice of denominator affects their interpretation.
-6. **How large is the backlog relative to incoming requests?** Consider year-end backlog alongside annual intake to compare pressures across agencies of different sizes.
+1. **How have federal FOIA request volumes and processing volumes changed over time, and how does that vary by agency?** Compare requests received and processed, their growth over time, and their distribution across agencies.
+2. **How long does it take agencies to respond to FOIA requests?** Explore simple, complex, and expedited requests, including the share completed within 20 working days.
+3. **How have costs, personnel allocations and backlogs changed over time and in relation to each other by agency?** Examine resource trends and whether staffing increases accompany higher processing volumes or lower backlogs.
+4. **What happens to FOIA requests once processed — how often are they granted, partially granted, or denied, and which exemptions are most frequently cited?** Understand full grants, partial grants, denials, other closures, and the use of exemptions.
+5. **How do FOIA appeals get handled — how often are initial denials overturned on appeal?** Examine appeal outcomes and how the choice of denominator affects their interpretation.
+6. **How large are agency FOIA backlogs, and are they growing or shrinking relative to annual intake?** Consider year-end backlog alongside annual intake to compare pressures across agencies of different sizes.
 
 ### How to read this guide
 
@@ -41,7 +41,7 @@ The figures and accompanying text identify the years, agencies, and measures bei
 
 ---
 
-## 1. How have request volumes changed, and are agencies keeping pace?
+## 1. How have federal FOIA request volumes and processing volumes changed over time, and how does that vary by agency?
 
 All reporting agencies · Dashboard Question 1
 
@@ -99,7 +99,7 @@ The pattern is one of concentrated growth. The grouping follows reporting compon
 
 ---
 
-## 2. How long does processing take?
+## 2. How long does it take agencies to respond to FOIA requests?
 
 FY2025 · Dashboard Question 2 · Ten agencies processing the most requests
 
@@ -135,7 +135,7 @@ Reading these measures by request track helps clarify agency processing times an
 
 ---
 
-## 3. How have staffing, costs, and backlogs changed together?
+## 3. How have costs, personnel allocations and backlogs changed over time and in relation to each other by agency?
 
 Dashboard Question 3 · National trends and agency resource allocation
 
@@ -206,7 +206,7 @@ The association remains after this simple comparison of demand growth. The group
 
 ---
 
-## 4. What outcomes do requests receive?
+## 4. What happens to FOIA requests once processed — how often are they granted, partially granted, or denied, and which exemptions are most frequently cited?
 
 Dashboard Question 4 · Request dispositions and exemption use
 
@@ -270,7 +270,7 @@ Full-release shares declined beyond DHS alone. The outcomes replacing full relea
 
 ---
 
-## 5. Do appeals change agency decisions?
+## 5. How do FOIA appeals get handled — how often are initial denials overturned on appeal?
 
 Dashboard Question 5 · Processed appeals and their outcomes
 
@@ -332,7 +332,7 @@ A falling reversal share among all closures does not by itself indicate stricter
 
 ---
 
-## 6. How large is the backlog relative to incoming requests?
+## 6. How large are agency FOIA backlogs, and are they growing or shrinking relative to annual intake?
 
 Dashboard Question 6 · Backlog counts and backlog relative to annual intake
 
