@@ -78,7 +78,7 @@
 .tl-label { margin-left: auto; font-size: 0.8rem; color: #55544f; white-space: nowrap; }
 /* the year slider: two range inputs on one track; only their handles take the pointer, so either can be dragged */
 .tl-slider { --th: 20px; }
-.tl-track { position: relative; height: 28px; }
+.tl-track { position: relative; height: 28px; cursor: pointer; }   /* a click on the bar moves the nearer handle */
 .tl-rail { position: absolute; left: calc(var(--th) / 2); right: calc(var(--th) / 2); top: 11px; height: 6px; border-radius: 3px; background: #e3e7ee; }
 .tl-fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: #4582CC; }
 .tl-h { position: absolute; inset: 0; width: 100%; height: 28px; margin: 0; padding: 0; background: none; -webkit-appearance: none; appearance: none; pointer-events: none; }
@@ -123,6 +123,20 @@ nav.navbar { position: relative; }
 nav.navbar .navbar-title-text > a { cursor: pointer; }
 /* top bar: when the data was last updated, at the right (Reset moved to the sidebar on Nov. 27) */
 .fd-updated { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: #fff; font-size: 0.85rem; opacity: 0.92; white-space: nowrap; }
+.fd-updated .fd-sep { margin: 0 0.5em; opacity: 0.6; }
+.fd-progress .fd-bar { display: inline-block; width: 3.2rem; height: 0.4rem; margin: 0 0.3em; border-radius: 0.2rem; background: rgba(255,255,255,0.22); vertical-align: middle; overflow: hidden; }
+.fd-progress .fd-bar i { display: block; height: 100%; background: currentColor; }
+.fd-progress { cursor: pointer; }
+/* the card under "FY… reported" (stories.js): as dark as the short explanations, its lists scrolling inside it */
+.fd-prog-pop { position: fixed; z-index: 3000; display: none; width: 340px; padding: 10px 12px; background: var(--t-ink, #21304a); color: #fff;
+  font-size: 0.8rem; line-height: 1.45; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); text-align: left; }
+.fd-prog-pop .fd-prog-h { font-weight: 700; }
+.fd-prog-pop .fd-prog-f { margin-top: 4px; }
+.fd-prog-pop .fd-prog-n { font-weight: 700; font-variant-numeric: tabular-nums; }
+.fd-prog-pop .fd-prog-p { margin: 6px 0 2px; opacity: 0.85; }
+.fd-prog-pop .fd-prog-more { display: block; margin: 6px 0 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+.fd-prog-pop .fd-prog-list { max-height: 10.5em; overflow-y: auto; margin: 4px 0 0; padding: 4px 8px 4px 1.4em; background: rgba(255, 255, 255, 0.08); }
+.fd-prog-pop .fd-prog-list li { margin: 1px 0; }
 @media (max-width: 880px) { .fd-credit { display: none; } }   /* no room for the credit next to the date */
 @media (max-width: 600px) { .fd-updated { position: static; transform: none; flex-basis: 100%; padding: 0 0 0.3rem 1rem; font-size: 0.75rem; } }   /* phones: the date on a line of its own */
 
@@ -198,3 +212,14 @@ body:has(.odetail.fd-story:not([hidden])) .qhead > .fd-qstory { display: block; 
 .fd-parked-h { margin-right: 2px; }
 .fd-parked .fd-parked-chip { opacity: 0.6; border-style: dashed; text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, 0.35); }
 .fd-parked-t { flex-basis: 100%; }
+/* the Data Liberation Project stamp at the foot of the sidebar (stories.js); 50px clear of the foot, where the browser shows a
+   link's address on hover, which covered its stars */
+.fd-stamp-wrap { flex: none; margin-top: auto; padding: 10px 0 50px; display: flex; justify-content: center; }
+.fd-stamp { display: block; width: 136px; color: #36453F;
+  transform: rotate(-9deg); opacity: 0.95; transition: transform 0.25s ease, opacity 0.25s ease; }
+.fd-stamp:hover, .fd-stamp:focus-visible { transform: rotate(0deg) scale(1.04); opacity: 1; }
+.fd-stamp svg { display: block; width: 100%; height: auto; overflow: visible; }
+.fd-stamp .fd-stamp-ink circle { stroke: currentColor; }
+.fd-stamp .fd-stamp-ink text { fill: currentColor; font-family: var(--t-sans, "Inter", sans-serif); }
+.fd-stamp .fd-stamp-t { font-size: 16px; font-weight: 800; letter-spacing: 0.06em; }
+.fd-stamp .fd-stamp-s { font-size: 14px; letter-spacing: 0.3em; }
