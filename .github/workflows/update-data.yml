@@ -9,7 +9,7 @@ name: Update data from foia.gov
 
 on:
   schedule:
-    - cron: "30 12 1,15 * *"  # the 1st and the 15th of every month, 12:30 UTC
+    - cron: "0 6 1,15 * *"  # the 1st and the 15th of every month, 06:00 UTC = 1 a.m. in Boston (2 a.m. while daylight saving time is on)
   workflow_dispatch:
     inputs:
       years:
