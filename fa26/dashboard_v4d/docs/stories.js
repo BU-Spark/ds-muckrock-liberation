@@ -24,7 +24,7 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
       <section><h3>Choosing what you see</h3>
         <dl><dt>Agency (under the title, with Component and Compare with)</dt><dd>“All agencies (government total)”, or one agency. “Hide choices” folds this row to one line that says what is chosen; clicking the question's number (“Question 1”, or “Overview”) does the same for the title and the years. Both give the charts more room.</dd>
           <dt>Component</dt><dd>An office inside the agency you picked.</dd>
-          <dt>Fiscal years (top right)</dt><dd>Pick All years, Last 10, Last 5 or the latest year; or drag the two handles on the year slider (the charts follow when you let go). Clicking a year moves the nearer handle there; double-clicking a year shows that year only. The numbers in the cards and the charts by agency are for the last year chosen.</dd>
+          <dt>Fiscal years (top right)</dt><dd>Pick All years, Last 10, Last 5 or the latest year; or drag the two handles on the year slider (the charts follow when you let go). Clicking a year, or the bar above it, moves the nearer handle there; double-clicking a year shows that year only. The numbers in the cards and the charts by agency are for the last year chosen.</dd>
           <dt>Compare with (up to 5)</dt><dd>Adds agencies or components to compare: the cards get a row for each, and the main chart has a line for each, all on one chart (bars when one year is chosen; on Question 4, a bar for each, side by side, while the exemptions show one at a time, picked under “Showing”). Click a name in a chart’s legend to hide or show it. With a component chosen, its agency’s total is added as a grey dashed line. × removes one. Agencies can be compared with each other; a component only within its own agency, with the agency’s total or its other components, because components differ too much in size and make-up from one agency to the next. To compare with all agencies, choose “All agencies (government total)” as the Agency. Choices that do not fit are greyed out. With a component chosen above, the first list is set to its agency; with an agency chosen, it starts on that agency, to add its components. The charts by agency mark the ones compared, and “Ranked within”, above them, switches to the agency of one compared, to see its components.</dd>
           <dt>Agencies added up in the total</dt><dd>All reporting agencies (<span class="fd-range">71–122</span> a year), or only the <span class="fd-cohort">70 that reported all 18 years</span>, so a total does not grow just because more agencies report.</dd></dl>
 </section>
@@ -74,7 +74,7 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
 
   // ---- fiscal years: presets and a slider with two handles, one for the first year and one for the last. The handles may pass
   // each other (the lower one is the first year); both on one year = that year only. The charts follow when a handle is let go.
-  // Clicking a year moves the nearer handle there; double-clicking a year shows that year only.
+  // Clicking a year (or the bar above it) moves the nearer handle there; double-clicking a year shows that year only.
   const yearBox = () => document.querySelector(".years");
   const yearSel = () => { const w = yearBox(); return w ? [...w.querySelectorAll("select")] : [] };
   function buildYears(card) {
@@ -104,11 +104,20 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     hs.forEach(h => { h.addEventListener("input", () => paint(...shown()));   // moving: only the slider changes
       h.addEventListener("change", () => { const [lo, hi] = shown(), [clo, chi] = cur(); if (lo !== clo || hi !== chi) set(lo, hi); else draw() }) });   // let go (or a key): the charts follow
     let clickTimer = null;
-    box.querySelectorAll(".tl-t").forEach(t => {
-      t.onclick = () => { const y = +t.dataset.y; clearTimeout(clickTimer);
-        clickTimer = setTimeout(() => { const [lo, hi] = cur();   // the nearer handle moves; outside the range, the end on that side
-          if (y < lo) set(y, hi); else if (y > hi) set(lo, y); else if (y - lo <= hi - y) set(y, hi); else set(lo, y) }, 220) };
-      t.ondblclick = () => { clearTimeout(clickTimer); set(+t.dataset.y, +t.dataset.y) } });
+    const pickOne = y => { clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => { const [lo, hi] = cur();   // the nearer handle moves; outside the range, the end on that side
+        if (y < lo) set(y, hi); else if (y > hi) set(lo, y); else if (y - lo <= hi - y) set(y, hi); else set(lo, y) }, 220) };
+    const onlyOne = y => { clearTimeout(clickTimer); set(y, y) };
+    box.querySelectorAll(".tl-t").forEach(t => { t.onclick = () => pickOne(+t.dataset.y); t.ondblclick = () => onlyOne(+t.dataset.y) });
+    // the bar works as the year under it does (Nov. 29, asked by Tareq): the year whose label is nearest the pointer
+    const track = box.querySelector(".tl-track");
+    const yearAt = x => { let best = null, d = Infinity;
+      box.querySelectorAll(".tl-t").forEach(t => { const r = t.getBoundingClientRect(), dx = Math.abs(r.left + r.width / 2 - x); if (dx < d) { d = dx; best = +t.dataset.y } });
+      return best };
+    let fromHandle = false;   // a press on a handle is a drag; let go off the handle, the browser still sends a click to the bar
+    track.addEventListener("pointerdown", e => { fromHandle = e.target.classList.contains("tl-h") });
+    track.addEventListener("click", e => { if (fromHandle) return; const y = yearAt(e.clientX); if (y != null) pickOne(y) });
+    track.addEventListener("dblclick", e => { if (fromHandle) return; const y = yearAt(e.clientX); if (y != null) onlyOne(y) });
     yearSel().forEach(s => s.addEventListener("change", draw));
     card.classList.add("fd-has-tl"); (card.querySelector(".card-body") || card).appendChild(box);
     yearBox().classList.add("fd-hidden");   // the two dropdowns stay in the page, hidden
@@ -288,7 +297,7 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
 
 /* ---------- The view in the page address, and "Copy link to this view". The address records the question, agency, component,
    years, compare list, the two radio choices, the Explore measure and the page's own choices (question 2's track, "Showing",
-   "Ranked within"); opening such a link sets the same controls again, in
+   "Ranked within", question 3's "Show"); opening such a link sets the same controls again, in
    order, the way a user would. ---------- */
 (function () {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -301,7 +310,7 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
   // the choices drawn on a question's own page, above its charts (Nov. 27 review: a link to question 2's complex track, or to
   // ICE under "Showing", opened on the simple track and the first entry): question 2's track, "Showing" and "Ranked within",
   // in the address only when another button than the first is on
-  const BARS = [["track", "Track"], ["show", "Showing"], ["within", "Ranked within"]];
+  const BARS = [["track", "Track"], ["show", "Showing"], ["within", "Ranked within"], ["view", "Show"]];   // "Show": question 3's totals or per staff member (Dec. 1; question 1's "Show" has no keys, so it is not kept)
   const barOf = name => [...document.querySelectorAll(".qwithin:not(.qpad)")].find(x => { const s = x.querySelector("span"); return s && s.textContent.trim() === name });
   const barPick = name => { const b = barOf(name), on = b && b.querySelector("button.on"); return on && on !== b.querySelector("button") ? on.dataset.k : null };
   function read() {
@@ -493,8 +502,15 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     if (!when) return;
     const nav = document.querySelector("nav.navbar");
     if (nav && !nav.querySelector(".fd-updated")) {
-      const s = document.createElement("span"); s.className = "fd-updated"; s.dataset.fdTip = TIP;
-      s.textContent = `Data updated ${when}`; nav.appendChild(s);
+      const s = document.createElement("span"); s.className = "fd-updated";
+      if (progress) {   // how much of the last year is in (Nov. 29): a bar and a share, the numbers behind it in the tip
+        const p = document.createElement("span"); p.className = "fd-progress"; p.tabIndex = 0; p.setAttribute("aria-haspopup", "dialog");
+        p.innerHTML = `FY${progress.year} reported <span class="fd-bar"><i style="width:${Math.min(progress.pct, 100)}%"></i></span> ${progress.pct}%`;
+        s.append(p, Object.assign(document.createElement("span"), {className: "fd-sep", textContent: "·"}));
+        progressCard(p);
+      }
+      const d = document.createElement("span"); d.dataset.fdTip = TIP; d.textContent = `Data updated ${when}`;
+      s.appendChild(d); nav.appendChild(s);
     }
     document.querySelectorAll(".fd-when:not([data-set])").forEach(el => { el.dataset.set = "1"; el.textContent = (el.dataset.pre || "") + when });
     // the guide's years and agency counts, from the data (Nov. 26), so they stay right after a refresh
@@ -507,7 +523,66 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
     D.ids.FY.forEach((y, i) => { if (D.ids.level[i] !== "agency") return; per.set(y, (per.get(y) || 0) + 1); const a = D.ids.Agency[i]; (seen.get(a) || seen.set(a, new Set()).get(a)).add(y) });
     const ys = [...per.keys()].sort((a, b) => a - b), n = ys.length, all = [...seen.values()].filter(s => s.size === n).length, c = [...per.values()];
     if (n) span = {"fd-yrs": `FY${ys[0]}–FY${ys[n - 1]}`, "fd-range": `${Math.min(...c)}–${Math.max(...c)}`, "fd-cohort": `${all} that reported all ${n} years`};
+    if (n > 1) progress = lastYear(D, ys[n - 1]);
     place() }).catch(() => {});
+  // How much of the last fiscal year is in (Nov. 29, as the user chose): the agencies that have filed for it ÷ the agencies
+  // that filed for the year before. Agencies close and new ones start, so a year can stay under 100% or go over it; the card
+  // names them, and the reader judges why.
+  let progress = null;
+  function lastYear(D, y) {
+    const now = new Set(), before = new Set();
+    D.ids.FY.forEach((fy, i) => {
+      if (D.ids.level[i] !== "agency") return;
+      if (fy === y) now.add(D.ids.Agency[i]);
+      if (fy === y - 1) before.add(D.ids.Agency[i]);
+    });
+    if (!before.size) return null;
+    return {year: y, pct: Math.round(now.size / before.size * 100), now: now.size, before: before.size,
+            gone: [...before].filter(a => !now.has(a)).sort(), added: [...now].filter(a => !before.has(a)).sort()};
+  }
+  // The card under "FY… reported": how the share is worked out, then a button for each list of agencies (no report this
+  // year; new this year), which opens the list in the card, scrolling inside it. The card opens on hover and stays open
+  // while the pointer is on it or on its line; a click on the line keeps it open until a click outside or Esc.
+  function progressCard(el) {
+    const P = progress;
+    document.querySelectorAll(".fd-prog-pop").forEach(x => x.remove());
+    const pop = document.createElement("div"); pop.className = "fd-prog-pop"; pop.setAttribute("role", "dialog");
+    pop.setAttribute("aria-label", `How much of FY${P.year} is in`);
+    const add = (tag, cls, text) => { const x = document.createElement(tag); x.className = cls; x.textContent = text; pop.appendChild(x); return x };
+    add("div", "fd-prog-h", `FY${P.year} reported: ${P.pct}%`);
+    add("div", "fd-prog-f", `Agencies that have filed FY${P.year} reports ÷ agencies that filed for FY${P.year - 1}`);
+    add("div", "fd-prog-n", `${P.now} ÷ ${P.before} = ${P.pct}%`);
+    add("p", "fd-prog-p", "An agency with no report may not have filed yet, or may have closed. New agencies can take this over 100%.");
+    add("p", "fd-prog-p", "A new fiscal year comes in once the Department of Homeland Security has filed; agencies that file later are added at the next update (the 1st and the 15th of each month).");
+    let place = () => {};
+    for (const [names, what] of [[P.gone, `with no FY${P.year} report`], [P.added, `new in FY${P.year}`]]) {
+      if (!names.length) continue;
+      const label = `See the ${names.length} ${names.length === 1 ? "agency" : "agencies"} ${what}`;
+      const b = add("button", "fd-prog-more", label + " ▾"), ul = add("ul", "fd-prog-list", "");
+      b.type = "button"; b.setAttribute("aria-expanded", "false"); ul.hidden = true;
+      names.forEach(a => { const li = document.createElement("li"); li.textContent = a; ul.appendChild(li) });
+      b.addEventListener("click", () => { ul.hidden = !ul.hidden; b.setAttribute("aria-expanded", String(!ul.hidden)); b.textContent = ul.hidden ? label + " ▾" : "Hide the list ▴"; place() });
+    }
+    document.body.appendChild(pop);
+    // under the line, its right edge on the line's, inside the window; the page is drawn at a zoom (theme.css), so screen
+    // pixels are turned into the page's own, as for the short explanations
+    place = () => {
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, r = el.getBoundingClientRect(), w = pop.offsetWidth * z;
+      pop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) / z + "px";
+      pop.style.top = (r.bottom + 6) / z + "px";
+    };
+    let pinned = false, timer = null;
+    const open = () => { clearTimeout(timer); pop.style.display = "block"; place() };
+    const close = () => { clearTimeout(timer); pop.style.display = "none"; pinned = false };
+    const later = () => { if (!pinned) { clearTimeout(timer); timer = setTimeout(close, 300) } };
+    el.addEventListener("pointerenter", open); el.addEventListener("pointerleave", later);
+    pop.addEventListener("pointerenter", () => clearTimeout(timer)); pop.addEventListener("pointerleave", later);
+    el.addEventListener("click", () => { if (pinned) close(); else { open(); pinned = true } });
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.click() } });
+    document.addEventListener("click", e => { if (pinned && !pop.contains(e.target) && !el.contains(e.target)) close() });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && pop.style.display === "block") close() });
+    window.addEventListener("scroll", e => { if (pop.style.display === "block" && !pop.contains(e.target)) close() }, true);   // not when its list scrolls
+  }
   new MutationObserver(place).observe(document.documentElement, {childList: true, subtree: true});
 })();
 
@@ -671,4 +746,45 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
   new MutationObserver(() => later()).observe(document.documentElement, {childList: true, subtree: true});
   ["input", "change", "click"].forEach(e => document.addEventListener(e, () => later(), true));
   setInterval(() => { if (putBack.length && Date.now() - putBackAt >= 8000) check() }, 1000);   // let the "Put back" note go after a while
+})();
+
+/* ---------- A stamp at the foot of the sidebar (Nov. 29): the dashboard is part of the Data Liberation Project, which
+   MuckRock runs with Big Local News (the project description: "This project sits within the Data Liberation Project").
+   Its logo is theirs, dlp-logo.svg from data-liberation-project.org; a click opens their site. Drawn as an ink stamp:
+   "THE DATA LIBERATION PROJECT" round the top between two rings, three stars at the bottom, the logo in its own colours,
+   tilted; straight on hover. (A one-colour version was tried; the user kept the logo's colours.) ---------- */
+(function () {
+  const SVG = `<svg viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <path id="fd-stamp-top" d="M 29.9 140.5 A 81 81 0 1 1 170.1 140.5"/>
+      <path id="fd-stamp-bottom" d="M 36.4 163.6 A 90 90 0 0 0 163.6 163.6"/>
+      <filter id="fd-stamp-ink" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G" result="d"/>
+        <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.5" result="holes"/>
+        <feComposite in="d" in2="holes" operator="in"/>
+      </filter>
+    </defs>
+    <g class="fd-stamp-ink" filter="url(#fd-stamp-ink)">
+      <circle cx="100" cy="100" r="95" fill="none" stroke-width="3.2"/>
+      <circle cx="100" cy="100" r="71" fill="none" stroke-width="1.4"/>
+      <text class="fd-stamp-t"><textPath href="#fd-stamp-top" startOffset="50%" text-anchor="middle">THE DATA LIBERATION PROJECT</textPath></text>
+      <text class="fd-stamp-s"><textPath href="#fd-stamp-bottom" startOffset="50%" text-anchor="middle">★ ★ ★</textPath></text>
+    </g>
+    <image class="fd-stamp-logo" href="dlp-logo.svg" x="32" y="32" width="136" height="136"/>
+  </svg>`;
+  function put() {
+    const side = document.querySelector("aside.sidebar > .html-fill-container");
+    if (!side || side.querySelector(".fd-stamp")) return;
+    // a wrapper holds the room under it (padding, which stays when the sidebar is short and scrolls; a margin did not)
+    const wrap = document.createElement("div"); wrap.className = "fd-stamp-wrap";
+    const a = document.createElement("a");
+    a.className = "fd-stamp"; a.href = "https://www.data-liberation-project.org/"; a.target = "_blank"; a.rel = "noopener";
+    a.title = "Part of the Data Liberation Project, run by MuckRock and Big Local News (opens its site in a new tab)";
+    a.setAttribute("aria-label", a.title);
+    a.innerHTML = SVG;
+    wrap.appendChild(a); side.appendChild(wrap);
+  }
+  put();
+  new MutationObserver(put).observe(document.documentElement, {childList: true, subtree: true});
 })();
