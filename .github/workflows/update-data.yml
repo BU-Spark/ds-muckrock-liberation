@@ -1,6 +1,6 @@
 # Updates the dashboard's data from the foia.gov API twice a month (the 1st and the 15th) with pipeline/update.py: reports filed late or
-# corrected for the years already shown, and the next fiscal year once the Department of Homeland Security has filed
-# its report for it. If a check fails, nothing is committed and the run fails (GitHub emails the repository owner).
+# corrected for the years already shown, and the next fiscal year once the agencies that have filed it received at least
+# 95% of the requests in the year before. If a check fails, nothing is committed and the run fails (GitHub emails the repository owner).
 # Otherwise data/ and docs/data/foia.json are committed (the page's "Data updated" date moves even when no figure
 # changed, as the date of the last check) and GitHub Pages redeploys.
 # Needs the repository secret FOIA_API_KEY: a free key from api.data.gov.
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       years:
-        description: "Also download again (e.g. 2024 2025, or all: about 2 hours). The year after the last one is added even before Homeland Security has filed."
+        description: "Also download again (e.g. 2024 2025, or all: about 2 hours). The year after the last one is added even before 95% is in."
         required: false
         default: ""
       dry_run:
