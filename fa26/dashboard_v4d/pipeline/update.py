@@ -4,7 +4,9 @@
   2 Pick the years to download again:
       - the last fiscal year in the dashboard (where late and corrected reports are most likely),
       - every year whose number of reports on foia.gov is not the number of agencies in the dashboard,
-      - the next fiscal year, once the Department of Homeland Security has filed its report for it,
+      - the next fiscal year, once the agencies that have filed their report for it received at least 95% of the
+        requests received in the last fiscal year shown (each agency weighed by its requests received that year:
+        the Department of Homeland Security alone had about 60% in FY2025, the Department of Justice about 9%),
       - and any year given with --years.
   3 Download those years' reports (about 7 minutes a year) and build their rows of the three tables with
     build_component_tables_from_api.py.
@@ -40,7 +42,8 @@ DATA = ROOT / "data"
 PAGE_DATA = ROOT / "docs" / "data" / "foia.json"
 TABLES = ["component_master_no_03_06_11.csv", "other_reasons_03_11.csv", "exemption_statutes_06.csv"]
 MASTER = TABLES[0]
-NEW_YEAR_AGENCY = "DHS"  # foia.gov's abbreviation for the Department of Homeland Security
+NEW_YEAR_SHARE = 0.95  # of the last year's requests received, by the agencies that have filed the next year (Dec. 1, user)
+RECEIVED = "01_Requests__ProcessingStatisticsReceivedQuantity"
 ORDER = {"agency_overall": 0, "component": 1, "second_entry": 2, "no_component": 3}
 ID = ["Fiscal Year", "Agency", "Row Type", "Component", "Component Name"]
 
@@ -93,8 +96,16 @@ def main():
     if asked - set(agencies) - {nxt}:
         sys.exit(f"--years: only FY{min(agencies)}-FY{nxt} can be downloaded")
     years |= asked
-    dhs_filed = any(r["year"] == nxt and r["abbr"] == NEW_YEAR_AGENCY for r in index)
-    if dhs_filed:
+    # the next year: the share of the last year's requests received by the agencies that have filed it. Matched by
+    # foia.gov's abbreviation, the one in the table (FY2024 and FY2025: the same 122 and 118 agencies on both sides)
+    weight = {r["Agency Abbreviation"]: (_count(r[RECEIVED]), r["Agency"])
+              for r in old[MASTER][1] if r["Fiscal Year"] == last and r["Row Type"] == "agency_overall"}
+    filed_next = {r["abbr"] for r in index if r["year"] == nxt}
+    whole = sum(w for w, _ in weight.values())
+    share = sum(w for a, (w, _) in weight.items() if a in filed_next) / whole if whole else 0.0
+    waiting_for = sorted(((w, name) for a, (w, name) in weight.items() if a not in filed_next and w >= 0.001 * whole), reverse=True)[:3]
+    next_ready = bool(filed_next) and share >= NEW_YEAR_SHARE
+    if next_ready:
         years.add(nxt)
     later = sorted(y for y in on_site if y.isdigit() and int(y) > int(nxt))
 
@@ -158,11 +169,13 @@ def main():
     # 7 summary
     head = [f"## foia.gov check ({'dry run, nothing written' if a.dry_run else 'data/ and docs/data/foia.json updated'})", "",
             f"Downloaded again: FY{', FY'.join(sorted(years))}. Last year in the dashboard before: FY{last}.", ""]
-    if dhs_filed:
-        head.append(f"FY{nxt}: Homeland Security has filed, so FY{nxt} is added ({on_site[nxt]} agencies have filed so far; "
-                    "the others are added as they file).")
+    filed = (f"FY{nxt}: {on_site[nxt]} agencies have filed; in FY{last} they received {share:.1%} of all requests "
+             f"(FY{nxt} is added at {NEW_YEAR_SHARE:.0%})")
+    if next_ready:
+        head.append(f"{filed}, so FY{nxt} is added. The others are added as they file.")
     else:
-        head.append(f"FY{nxt}: {on_site[nxt]} agencies have filed; waiting for Homeland Security before adding FY{nxt}.")
+        head.append(f"{filed}. Waiting for more before adding FY{nxt}"
+                    + (f"; the largest not filed yet: {', '.join(f'{n} ({w / whole:.1%})' for w, n in waiting_for)}." if waiting_for and whole else "."))
     if later:
         head.append(f"Reports for a later year are on foia.gov too (FY{', FY'.join(later)}): the next run adds the next year.")
     kept = a.dry_run or problems
@@ -179,7 +192,7 @@ def main():
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         open(os.environ["GITHUB_STEP_SUMMARY"], "a").write(text + "\n")
     if os.environ.get("GITHUB_OUTPUT"):
-        what = (f"FY{nxt} added" if dhs_filed else "") or ("figures changed" if figures_changed else "no figure changed")
+        what = (f"FY{nxt} added" if next_ready else "") or ("figures changed" if figures_changed else "no figure changed")
         open(os.environ["GITHUB_OUTPUT"], "a").write(f"message=Data from foia.gov: {what} (FY{', FY'.join(sorted(years))} downloaded again)\n")
     if problems:
         sys.exit(1)
@@ -194,6 +207,13 @@ def _group(rows, col):
     for r in rows:
         out[r[col]].append(r)
     return out
+
+
+def _count(s):  # a count as the table has it ("1019496"; blank or not a number: 0)
+    try:
+        return float(s.replace(",", "").strip())
+    except ValueError:
+        return 0.0
 
 
 def _filled(rows, c):
