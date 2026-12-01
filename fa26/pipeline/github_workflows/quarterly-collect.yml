@@ -1,0 +1,57 @@
+# Quarterly FOIA data: download and store only (the dashboard does not read it).
+#
+# Copy this file to .github/workflows/ at the ROOT of the repository:
+#     cp fa26/pipeline/github_workflows/quarterly-collect.yml .github/workflows/
+#
+# Runs on the 20th of every month and downloads the last two finished fiscal
+# quarters again, so agencies that report late are picked up. It commits only
+# fa26/dataset/quarterly/quarterly_component_data.csv, on DATA_BRANCH. The
+# dashboard does not read that file. The monthly commit also
+# keeps the repository active, so GitHub does not switch off the yearly
+# schedule (scheduled workflows stop after 60 days without any commit).
+
+name: Quarterly FOIA data (stored only)
+
+on:
+  schedule:
+    - cron: "23 10 20 * *"       # 20th of every month, 10:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  DATA_BRANCH: fa26-dev   # same branch as in yearly-update.yml (the branch the dashboard reads)
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DATA_BRANCH }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install packages
+        run: pip install -r fa26/pipeline/requirements.txt
+
+      - name: Download the last two quarters
+        env:
+          FOIA_API_KEY: ${{ secrets.FOIA_API_KEY }}
+        run: python fa26/pipeline/quarterly_download.py
+
+      - name: Commit the quarterly CSV if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fa26/dataset/quarterly/quarterly_component_data.csv
+          if git diff --cached --quiet; then
+            echo "No change in the quarterly data."
+          else
+            git commit -m "Quarterly FOIA data update"
+            git push origin HEAD:${DATA_BRANCH}
+          fi
