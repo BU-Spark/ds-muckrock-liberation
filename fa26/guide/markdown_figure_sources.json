@@ -1,0 +1,200 @@
+[
+  {
+    "file": "dashboard_q1_1.png",
+    "source": "https://crazythursv50.github.io/foia-dashboard-v4c/",
+    "sha256": "c6f8d7c9e20219894c31c0618c3d9bb4c639ef74ec27d5404959daf25393cdc6",
+    "question": 1,
+    "title": "Requests received and processed",
+    "text": "Requests received and processed\nAll agencies (total): 71 reported in FY2008, 118 in FY2025.\nRequests received\nRequests processed\n0\n200k\n400k\n600k\n800k\n1M\n1.2M\n1.4M\n1.6M\n1.8M\n2008\n2010\n2012\n2014\n2016\n2018\n2020\n2022\n2024\n1.64M2.83× FY2008\n1.71M3.04× FY2008\n561k\n578k",
+    "commit": "2b8cc990279dcf745cd13bf19521775e6774c3e1",
+    "settings": "All agencies (total), all reporting agencies, FY2008-FY2025; other controls at defaults.",
+    "extraction": "Direct screenshot of the existing chart container at 2x browser scale; no redrawing."
+  },
+  {
+    "file": "dashboard_q1_2.png",
+    "source": "https://crazythursv50.github.io/foia-dashboard-v4c/",
+    "sha256": "a5ad8bec26054716879e5ea1db8d3a7204ee6dbc3766d9bf58b21a7ea3802141",
+    "question": 1,
+    "title": "Requests received by agency, FY2025",
+    "text": "Requests received by agency, FY2025\nThe 10 largest of 118 agencies, each as a share of the total. Click an agency to see its components.\nDepartment of Homeland Security\nDepartment of Justice\nDepartment of Veterans Affairs\nDepartment of War (Department of Defe…\nDepartment of Health and Human Servic…\nU.S. Department of State\nNational Archives and Records Adminis…\nDepartment of Agriculture\nDepartment of Transportation\nEqual Employment Opportunity Commissi…\nAll 108 other agencies\n1,019,496  ·  59.7% of all\n159,743  ·  9.4% of all\n124,435  ·  7.3% of all\n77,423  ·  4.5% of all\n55,006  ·  3.2% of all\n30,297  ·  1.8% of all\n27,797  ·  1.6% of all\n22,523  ·  1.3% of all\n20,475  ·  1.2% of all\n19,291  ·  1.1% of all\n150,948  ·  8.8% of all",
+    "commit": "2b8cc990279dcf745cd13bf19521775e6774c3e1",
+    "settings": "All agencies (total), all reporting agencies, FY2008-FY2025; other controls at defaults.",
+    "extraction": "Direct screenshot of the existing chart container at 2x browser scale; no redrawing."
+  },
+  {
+    "file": "s0_growth.png",
+    "source": "storylines/notebooks/S0-request-volume-en.ipynb",
+    "sha256": "ff7d7a1c7a4a87b81eb9a3e41fdd23c42f0c9977e6f6c48898391158980a1f2f",
+    "section": "2. Where is the growth?",
+    "cell_index": 3,
+    "output_index": 0,
+    "extraction": "Unmodified embedded PNG output; zero-based cell/output indices."
+  },
+  {
+    "file": "dashboard_q2_2.png",
+    "source": "https://crazythursv50.github.io/foia-dashboard-v4c/",
+    "sha256": "4914b7730fe290e76868d234f73ed1eaf41e61e76af73f876b759642669c69c0",
+    "question": 2,
+    "title": "Processed within 20 working days, by track and agency, FY2025",
+    "text": "Processed within 20 working days, by track and agency, FY2025\nThe 10 agencies that processed the most requests, of 117, largest first. Every bar runs from 0 to 100%; at the right, the median in working days (d) as reported. Click an agency to see its components.\nSimple\nComplex\nExpedited\n55.7%\n20.2%\n23.2%\n79.4%\n82.1%\n64.4%\n72.8%\n30.6%\n81.2%\n84.3%\n33.1%\n61.4%\n82.7%\n36.7%\n30.5%\n92.2%\n82.1%\n20.0%\n78.9%\n27.2%\n48.9%\n83.1%\n0.3%\n12.6%\n77.6%\n19.3%\n42.6%\n12.0%\n50.0%\n16 d\n33 d\n58 d\n13.5 d\n37.5 d\n15 d\n6 d\n53 d\n7 d\n8 d\n27.5 d\n19 d\n3 d\n35.5 d\n83 d\n3 d\n1,384 d\n1,270 d\n1 d\n59 d\n28 d\n6 d\n125 d\n128 d\n12 d\n34 d\n–\n30 d\n152 d\n20.5 d\nDepartment of Homeland Security\nDepartment of Veterans Affairs\nDepartment of Justice\nDepartment of War (Department o…\nDepartment of Health and Human …\nNational Archives and Records A…\nDepartment of Agriculture\nU.S. Department of State\nEqual Employment Opportunity Co…\nDepartment of Transportation",
+    "commit": "2b8cc990279dcf745cd13bf19521775e6774c3e1",
+    "settings": "All agencies (total), all reporting agencies, FY2008-FY2025; other controls at defaults.",
+    "extraction": "Direct screenshot of the existing chart container at 2x browser scale; no redrawing."
+  },
+  {
+    "file": "dashboard_q3_1.png",
+    "source": "https://crazythursv50.github.io/foia-dashboard-v4c/",
+    "sha256": "b7432d9dd10817e0659f17d168a6d78671da1d1c69ca83f66c095057d6a602be",
+    "question": 3,
+    "title": "Backlog, staff and cost over time",
+    "text": "Backlog, staff and cost over time\nAll agencies (total): 71 reported in FY2008, 118 in FY2025. Top: requests received and backlog, each divided by that year's FOIA staff. Below: FOIA staff (left axis, people) and total cost (right axis, dollars), both from zero; how high one line sits against the other depends on how the two axes are set.\nRequests received per FOIA staff member\nBacklogged requests per FOIA staff member\nFOIA staff (below, left axis: full-time + equivalent full-time)\nTotal cost (below, right axis, in dollars)\n0\n50\n100\n150\n200\n250\n300\n350\n↑ requests per FOIA staff member\n70.4 in backlog\n354 received\n40.1\n172\n2008\n2010\n2012\n2014\n2016\n2018\n2020\n2022\n2024\n0\n2,000\n4,000\n6,000\n8,000\n↑ FOIA staff\n$0\n$200M\n$400M\n$600M\n↑ total cost",
+    "commit": "2b8cc990279dcf745cd13bf19521775e6774c3e1",
+    "settings": "All agencies (total), all reporting agencies, FY2008-FY2025; other controls at defaults.",
+    "extraction": "Direct screenshot of the existing chart container at 2x browser scale; no redrawing."
+  },
+  {
+    "file": "02_staff_outcomes.png",
+    "source": "fa26/storyline/question3_dashboard_en/02_staff_outcomes.png",
+    "sha256": "421baa734cf27f0861ae0b9bfd2a1949b8b5cef929cab22ebd7a609427165278",
+    "notebook": "FOIA-question3-dashboard-summary-en.ipynb",
+    "extraction": "Byte-for-byte copy of an existing storyline chart."
+  },
+  {
+    "file": "03_receipt_growth.png",
+    "source": "fa26/storyline/question3_dashboard_en/03_receipt_growth.png",
+    "sha256": "2cee52cc58ac6b659ca2778c8ba5fb376405552959185528a09e375391cb1b20",
+    "notebook": "FOIA-question3-dashboard-summary-en.ipynb",
+    "extraction": "Byte-for-byte copy of an existing storyline chart."
+  },
+  {
+    "file": "dashboard_q4_legend.png",
+    "source": "https://crazythursv50.github.io/foia-dashboard-v4c/",
+    "sha256": "9a4543972c644b04d6c6791c045566dc0949c3aa91fee18fe6447ca6fb350f4f",
+    "question": 4,
+    "title": "Existing shared outcome legend",
+    "text": "Full grant\nPartial grant / partial denial\nFull denial based on exemptions\nFull denial based on other reasons: no records\nFull denial based on other reasons: the 8 other reasons",
+    "commit": "2b8cc990279dcf745cd13bf19521775e6774c3e1",
+    "extraction": "Direct screenshot of the existing shared legend at 2x scale; viewport width 1100."
+  },
+  {
+    "file": "dashboard_q4_1.png",
+    "source": "https://crazythursv50.github.io/foia-dashboard-v4c/",
+    "sha256": "edf49ac2077a807c3d2db5589231ef0c700709cf4301f15a886b71646e3d325c",
+    "question": 4,
+    "title": "What happened to processed requests",
+    "text": "What happened to processed requests\nAll agencies (total): 71 reported in FY2008, 118 in FY2025. Each bar adds up to 100%.\n0%\n10%\n20%\n30%\n40%\n50%\n60%\n70%\n80%\n90%\n100%\n2008\n2010\n2012\n2014\n2016\n2018\n2020\n2022\n2024\n9.5%\n37.7%\n3.2%\n29.7%\n19.8%\n41.6%\n17.8%\n3.8%\n15.2%\n21.6%",
+    "commit": "2b8cc990279dcf745cd13bf19521775e6774c3e1",
+    "settings": "All agencies (total), all reporting agencies, FY2008-FY2025; other controls at defaults.",
+    "extraction": "Direct screenshot of the existing chart container at 2x browser scale; no redrawing."
+  },
+  {
+    "file": "dashboard_q4_3.png",
+    "source": "https://crazythursv50.github.io/foia-dashboard-v4c/",
+    "sha256": "037a1d2c95b01041e5786422376e0f4718a2a4b4a2f51337b350eb3de771bc1b",
+    "question": 4,
+    "title": "Number of times each exemption was applied, FY2025",
+    "text": "Number of times each exemption was applied, FY2025\nAll agencies (total). An exemption is counted once for each request it is applied to, and one request can have several, so these are not shares of requests. Click an exemption's code for its text in the law.\n566,981\n394,638\n369,123\n111,985\n94,887\n11,140\n10,677\n5,326\n3,276\n3,110\n1,787\n770\n240\n97\nEx. 6\nEx. 7(C)\nEx. 7(E)\nEx. 3\nEx. 5\nEx. 7(A)\nEx. 4\nEx. 7(D)\nEx. 1\nEx. 7(F)\nEx. 2\nEx. 7(B)\nEx. 8\nEx. 9\npersonal privacy\nlaw enforcement: personal privacy\nlaw enforcement: techniques and procedures\nprohibited by another federal law\nprivileged inter- or intra-agency communications\nlaw enforcement: enforcement proceedings\ntrade secrets, confidential business information\nlaw enforcement: confidential sources\nclassified national defense, foreign relations\nlaw enforcement: life or physical safety\ninternal personnel rules and practices\nlaw enforcement: fair trial\nsupervision of financial institutions\ngeological information on wells\n74,866\n63,660\n38,444\n12,283\n48,124\n5,732\n10,433\n5,960\n3,658\n853\n50,970\n245\n373\n14\nFY2008",
+    "commit": "2b8cc990279dcf745cd13bf19521775e6774c3e1",
+    "settings": "All reporting agencies; FY2008-FY2025; browser viewport width 1100.",
+    "extraction": "Direct screenshot of the existing responsive chart at 2x scale; no redrawing."
+  },
+  {
+    "file": "s1_dhs.png",
+    "source": "storylines/notebooks/S1-partial-releases-en.ipynb",
+    "sha256": "09c93f7a2dcab0e647f5a260c7aa1e4139e13996750052097ea8a5a9b76a1852",
+    "section": "2. Separate DHS: what does the government-wide figure combine?",
+    "cell_index": 4,
+    "output_index": 0,
+    "extraction": "Unmodified embedded PNG output; zero-based cell/output indices."
+  },
+  {
+    "file": "s1_outside.png",
+    "source": "storylines/notebooks/S1-partial-releases-en.ipynb",
+    "sha256": "a60c5a13a8d997b97866aa8e3dce13246a4b1dcff269c2743915619cf3ef3191",
+    "section": "4. Revisit the outcomes: a more specific story emerges",
+    "cell_index": 26,
+    "output_index": 0,
+    "extraction": "Unmodified embedded PNG output; zero-based cell/output indices."
+  },
+  {
+    "file": "dashboard_q5_legend.png",
+    "source": "https://crazythursv50.github.io/foia-dashboard-v4c/",
+    "sha256": "9ff6fd5c97940c2e85907c23d931883143564b1131a194adad91199b98b18c64",
+    "question": 5,
+    "title": "Existing shared outcome legend",
+    "text": "Completely reversed/remanded\nPartially affirmed & partially reversed/remanded\nAffirmed\nClosed for other reasons",
+    "commit": "2b8cc990279dcf745cd13bf19521775e6774c3e1",
+    "extraction": "Direct screenshot of the existing shared legend at 2x scale; viewport width 1100."
+  },
+  {
+    "file": "dashboard_q5_1.png",
+    "source": "https://crazythursv50.github.io/foia-dashboard-v4c/",
+    "sha256": "4912e1826fe6f2ab3f2bc5ce356a5c8fb85db76ebc6669309fbfe7062aa6a08c",
+    "question": 5,
+    "title": "How processed appeals ended",
+    "text": "How processed appeals ended\nAll agencies (total): 71 reported in FY2008, 118 in FY2025. Each bar adds up to 100%.\n0%\n10%\n20%\n30%\n40%\n50%\n60%\n70%\n80%\n90%\n100%\n2008\n2010\n2012\n2014\n2016\n2018\n2020\n2022\n2024\n25.7%\n6.9%\n29.8%\n37.7%\n13.4%\n9.3%\n30.6%\n46.7%",
+    "commit": "2b8cc990279dcf745cd13bf19521775e6774c3e1",
+    "settings": "All agencies (total), all reporting agencies, FY2008-FY2025; other controls at defaults.",
+    "extraction": "Direct screenshot of the existing chart container at 2x browser scale; no redrawing."
+  },
+  {
+    "file": "dashboard_q5_2.png",
+    "source": "https://crazythursv50.github.io/foia-dashboard-v4c/",
+    "sha256": "1b81070fbef4248469b92177ddae1c57593dc532ad99c8e1b2df94546af3ffa4",
+    "question": 5,
+    "title": "How processed appeals ended, by agency, FY2025",
+    "text": "How processed appeals ended, by agency, FY2025\nThe 10 agencies that processed the most appeals, of 74 that processed any, largest first, under the total. Each bar adds up to 100%. Click an agency to see its components.\n25.7%\n29.8%\n37.7%\n32.7%\n20.0%\n43.3%\n14.3%\n52.6%\n29.8%\n18.9%\n13.4%\n53.8%\n14.0%\n39.0%\n36.9%\n12.1%\n12.0%\n31.5%\n59.7%\n18.5%\n11.1%\n62.2%\n8.3%\n15.2%\n16.6%\n67.9%\n10.3%\n78.9%\n16.5%\n8.9%\n73.7%\n12.6%\n11.7%\n61.2%\n14.5%\n12.9%\n10.6%\n39.7%\n36.8%\n23,109\n12,707\n2,586\n1,352\n1,161\n893\n859\n764\n261\n236\n214\n2,076\nAppeals processed\nDepartment of Homeland Security\nDepartment of Justice\nDepartment of War (Department o…\nSocial Security Administration\nEqual Employment Opportunity Co…\nSecurities and Exchange Commiss…\nDepartment of Veterans Affairs\nDepartment of the Treasury\nDepartment of the Interior\nUnited States Postal Service\nAll 64 other agencies\nAll agencies (total)",
+    "commit": "2b8cc990279dcf745cd13bf19521775e6774c3e1",
+    "settings": "All agencies (total), all reporting agencies, FY2008-FY2025; other controls at defaults.",
+    "extraction": "Direct screenshot of the existing chart container at 2x browser scale; no redrawing."
+  },
+  {
+    "file": "s3_denominators.png",
+    "source": "storylines/notebooks/S3-appeals-en.ipynb",
+    "sha256": "804b00d009f1c54230c13d1abf00831123bab1e83dacca27f2f9bd043e55709c",
+    "section": "3. The denominator matters",
+    "cell_index": 5,
+    "output_index": 0,
+    "extraction": "Unmodified embedded PNG output; zero-based cell/output indices."
+  },
+  {
+    "file": "s3_dhs_volume.png",
+    "source": "storylines/notebooks/S3-appeals-en.ipynb",
+    "sha256": "262c862a3093f0cf9e9e777964540dad90bd832c3bbfc85524a99f0d89d2a7ee",
+    "section": "5. DHS in FY2024-25",
+    "cell_index": 9,
+    "output_index": 1,
+    "extraction": "Unmodified embedded PNG output; zero-based cell/output indices."
+  },
+  {
+    "file": "dashboard_q6_3.png",
+    "source": "https://crazythursv50.github.io/foia-dashboard-v4c/",
+    "sha256": "739eff9ab578996283a18883c470b014baf8331d576de17176a524458371f891",
+    "question": 6,
+    "title": "Backlog and requests received",
+    "text": "Backlog and requests received\nAll agencies (total): 71 reported in FY2008, 118 in FY2025. One scale, from zero: both are counts of requests.\nBacklogged requests, end of year\nRequests received\n0\n200k\n400k\n600k\n800k\n1M\n1.2M\n1.4M\n1.6M\n2008\n2010\n2012\n2014\n2016\n2018\n2020\n2022\n2024\n340k2.60× FY2008\n1.71M3.04× FY2008\n131k\n561k",
+    "commit": "2b8cc990279dcf745cd13bf19521775e6774c3e1",
+    "settings": "All reporting agencies; FY2008-FY2025; browser viewport width 1100.",
+    "extraction": "Direct screenshot of the existing responsive chart at 2x scale; no redrawing."
+  },
+  {
+    "file": "dashboard_q6_1.png",
+    "source": "https://crazythursv50.github.io/foia-dashboard-v4c/",
+    "sha256": "df119059c715d2cf49a35c7ddb0392cb864d69c6880cad9c9b46fd646919227b",
+    "question": 6,
+    "title": "Backlog ÷ requests received",
+    "text": "Backlog ÷ requests received\nAll agencies (total): 71 reported in FY2008, 118 in FY2025. The backlog is a count at the end of the year and requests received the year's total, so this compares the two sizes.\n0\n5\n10\n15\n20\n↑ %\n2008\n2010\n2012\n2014\n2016\n2018\n2020\n2022\n2024\n19.9%\n23.3%",
+    "commit": "2b8cc990279dcf745cd13bf19521775e6774c3e1",
+    "settings": "All agencies (total), all reporting agencies, FY2008-FY2025; other controls at defaults.",
+    "extraction": "Direct screenshot of the existing chart container at 2x browser scale; no redrawing."
+  },
+  {
+    "file": "s4_outside.png",
+    "source": "storylines/notebooks/S4-backlog-outside-immigration-en.ipynb",
+    "sha256": "26bebff4535ffb8db4f4db507af98f57f76a9df66c9e8eb5e24cd431864dfca8",
+    "section": "3. Outside the four units: a rise in stages",
+    "cell_index": 5,
+    "output_index": 7,
+    "extraction": "Unmodified embedded PNG output; zero-based cell/output indices."
+  }
+]
