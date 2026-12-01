@@ -297,7 +297,7 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
 
 /* ---------- The view in the page address, and "Copy link to this view". The address records the question, agency, component,
    years, compare list, the two radio choices, the Explore measure and the page's own choices (question 2's track, "Showing",
-   "Ranked within"); opening such a link sets the same controls again, in
+   "Ranked within", question 3's "Show"); opening such a link sets the same controls again, in
    order, the way a user would. ---------- */
 (function () {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -310,7 +310,7 @@ function fdAgency(a) { return a === "Department of Defense" || a === "Department
   // the choices drawn on a question's own page, above its charts (Nov. 27 review: a link to question 2's complex track, or to
   // ICE under "Showing", opened on the simple track and the first entry): question 2's track, "Showing" and "Ranked within",
   // in the address only when another button than the first is on
-  const BARS = [["track", "Track"], ["show", "Showing"], ["within", "Ranked within"]];
+  const BARS = [["track", "Track"], ["show", "Showing"], ["within", "Ranked within"], ["view", "Show"]];   // "Show": question 3's totals or per staff member (Dec. 1; question 1's "Show" has no keys, so it is not kept)
   const barOf = name => [...document.querySelectorAll(".qwithin:not(.qpad)")].find(x => { const s = x.querySelector("span"); return s && s.textContent.trim() === name });
   const barPick = name => { const b = barOf(name), on = b && b.querySelector("button.on"); return on && on !== b.querySelector("button") ? on.dataset.k : null };
   function read() {
