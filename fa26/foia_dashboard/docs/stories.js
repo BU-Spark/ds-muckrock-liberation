@@ -8,6 +8,14 @@ if (typeof window.$ === "undefined") window.$ = () => ({trigger() { return this 
    next one: the start page, whose cards are fitted after they are drawn, never stopped redrawing. Those are not resizes
    of the window, so on phones they stop here; turning the phone still redraws. */
 window.addEventListener("resize", e => { if (!e.isTrusted && window.innerWidth <= 760) e.stopImmediatePropagation() }, true);
+/* On phones the sidebar opens over the whole page, so a question chosen in it could not be seen until the sidebar was
+   closed by hand: there, choosing a question closes it (a tap only: a link to a view chooses its question by a click made
+   in code, with the sidebar closed). */
+document.addEventListener("click", e => {
+  if (!e.isTrusted || window.innerWidth > 760 || !(e.target instanceof Element) || !e.target.closest(".bslib-sidebar-layout > .sidebar .qbtn")) return;
+  const t = document.querySelector(".bslib-sidebar-layout > .collapse-toggle");
+  if (t && t.getAttribute("aria-expanded") === "true") setTimeout(() => t.click(), 0);
+});
 // renamed agencies: current name first, former name in brackets (as in the dashboard's own code)
 function fdAgency(a) { return a === "Department of Defense" || a === "Department of War" ? "Department of War (Department of Defense)" : a }
 /* ---------- User guide. It sits in the header card, outside the part the dashboard redraws, and shows when the card is

@@ -332,4 +332,9 @@ figure.qfig > h6 .qfig-i { display: inline-block; flex: none; width: 17px; heigh
   /* at 100% two lines are wider than a 360 px phone: the top bar's line and the years' label may go onto a second line */
   .fd-updated { display: flex; flex-wrap: wrap; align-items: center; }
   .tl-top { flex-wrap: wrap; }
+  /* an opened card or finding: its row of dots was wider than the screen and pushed the arrows off it; the dots go on a line of their own and share its width */
+  .od-head { flex-wrap: wrap; gap: 0.5rem 1rem; }
+  .od-nav { margin-left: auto; }
+  .od-dots { order: 3; flex: 1 1 100%; }
+  .od-dot { flex: 1 1 0; width: auto; min-width: 0; }
 }
