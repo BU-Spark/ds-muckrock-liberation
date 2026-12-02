@@ -324,3 +324,12 @@ figure.qfig > h6 .qfig-i { display: inline-block; flex: none; width: 17px; heigh
 .qcharts.qsticky { align-items: start; }
 .qcharts.qsticky > div:last-child { position: sticky; top: 0.5rem; }
 @media (max-width: 1250px) { .qcharts.qsticky > div:last-child { position: static; } }
+/* phones (up to 760 px wide): the page at 100%, not 85%, and one chart to a row; the page code sizes its charts to match */
+@media (max-width: 760px) {
+  html { zoom: 1; }
+  .bslib-sidebar-layout > .sidebar { max-height: 100vh; }
+  .qcharts.qduo, .qcharts.qtrio, .qpair2 { grid-template-columns: minmax(0, 1fr); }
+  /* at 100% two lines are wider than a 360 px phone: the top bar's line and the years' label may go onto a second line */
+  .fd-updated { display: flex; flex-wrap: wrap; align-items: center; }
+  .tl-top { flex-wrap: wrap; }
+}
