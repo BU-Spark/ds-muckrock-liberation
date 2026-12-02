@@ -3,6 +3,11 @@
    where the sidebar folds, it threw "$ is not defined" (Nov. 26). Those calls only tell Shiny's inputs, which this page
    does not have; a stand-in that does nothing keeps the library file as Quarto made it. */
 if (typeof window.$ === "undefined") window.$ = () => ({trigger() { return this }});
+/* The same library sends the window a "resize" each time a card changes size, and Quarto redraws every chart on it. On
+   phones (up to 760 px wide) a card is as tall as what is in it, so a redraw that changed the page's height started the
+   next one: the start page, whose cards are fitted after they are drawn, never stopped redrawing. Those are not resizes
+   of the window, so on phones they stop here; turning the phone still redraws. */
+window.addEventListener("resize", e => { if (!e.isTrusted && window.innerWidth <= 760) e.stopImmediatePropagation() }, true);
 // renamed agencies: current name first, former name in brackets (as in the dashboard's own code)
 function fdAgency(a) { return a === "Department of Defense" || a === "Department of War" ? "Department of War (Department of Defense)" : a }
 /* ---------- User guide. It sits in the header card, outside the part the dashboard redraws, and shows when the card is
