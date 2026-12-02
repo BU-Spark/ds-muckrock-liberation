@@ -1,6 +1,6 @@
 # Dashboard versions
 
-This branch keeps each version of the dashboard in its own folder, with its commit history, as a record of the work. It is not meant to be merged. The final version is `fa26/foia_dashboard` on the branch `fa26-FOIA-Dashboard`.
+This branch keeps each version of the dashboard in its own folder, with its commit history, as a record of the work. It is not meant to be merged. The final version is `fa26/foia_dashboard` on the branch `fa26-Tianqi-FOIA-Dashboard`.
 
 | Folder | Dates (2026) | What it is | Live page |
 |---|---|---|---|
