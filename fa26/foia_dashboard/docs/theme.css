@@ -349,7 +349,9 @@ figure.qfig > h6 .qfig-i { display: inline-block; flex: none; width: 17px; heigh
   body.quarto-dashboard, .bslib-page-fill { height: auto; }
   .bslib-grid { grid-template-columns: 1fr !important; height: auto; }
   .bslib-grid.grid { height: unset !important; grid-auto-rows: auto; }
-  .quarto-dashboard .bslib-grid { grid-template-rows: minmax(1em, max-content) !important; }
+  /* the rows after the first as tall as what is in them: left to the library's "auto" a row could come out shorter than its
+     card's content in Safari (the card then scrolled inside the page), by a different amount on each load */
+  .quarto-dashboard .bslib-grid { grid-template-rows: minmax(1em, max-content) !important; grid-auto-rows: max-content !important; }
   .quarto-dashboard .sidebar-content { height: inherit; }
   .quarto-dashboard .page-layout-custom { min-height: 100vh; }
   .bslib-sidebar-layout[data-bslib-sidebar-open=desktop] { --bslib-sidebar-js-init-collapsed: true; }
