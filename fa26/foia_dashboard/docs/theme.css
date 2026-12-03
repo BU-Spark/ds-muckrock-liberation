@@ -324,8 +324,8 @@ figure.qfig > h6 .qfig-i { display: inline-block; flex: none; width: 17px; heigh
 .qcharts.qsticky { align-items: start; }
 .qcharts.qsticky > div:last-child { position: sticky; top: 0.5rem; }
 @media (max-width: 1250px) { .qcharts.qsticky > div:last-child { position: static; } }
-/* phones (up to 760 px wide): the page at 100%, not 85%, and one chart to a row; the page code sizes its charts to match */
-@media (max-width: 760px) {
+/* phones (up to 760 px wide, or turned on their side: up to 500 px tall and 1000 px wide): the page at 100%, not 85%, and one chart to a row; the page code sizes its charts to match */
+@media (max-width: 760px), (max-height: 500px) and (max-width: 1000px) {
   html { zoom: 1; }
   .bslib-sidebar-layout > .sidebar { max-height: 100vh; }
   .qcharts.qduo, .qcharts.qtrio, .qpair2 { grid-template-columns: minmax(0, 1fr); }
@@ -337,4 +337,28 @@ figure.qfig > h6 .qfig-i { display: inline-block; flex: none; width: 17px; heigh
   .od-nav { margin-left: auto; }
   .od-dots { order: 3; flex: 1 1 100%; }
   .od-dot { flex: 1 1 0; width: auto; min-width: 0; }
+}
+/* the top bar's date on a line of its own, as stories.css has it up to 600 px: at 100% it met the title up to about 900 px */
+@media (min-width: 601px) and (max-width: 760px), (max-height: 500px) and (max-width: 1000px) and (min-width: 601px) {
+  .fd-updated { position: static; transform: none; flex-basis: 100%; padding: 0 0 0.3rem 1rem; }
+}
+/* a phone turned on its side is wider than 576 px, so the dashboard filled the screen: the choices stayed at the top and the
+   charts scrolled in what was left of the height (31 px of a 340 px screen). There the page is laid out as on a phone held
+   upright (the library's own rules for screens up to 575 px wide): it scrolls as a whole, and the sidebar opens over it */
+@media (max-height: 500px) and (max-width: 1000px) and (min-width: 576px) {
+  body.quarto-dashboard, .bslib-page-fill { height: auto; }
+  .bslib-grid { grid-template-columns: 1fr !important; height: auto; }
+  .bslib-grid.grid { height: unset !important; grid-auto-rows: auto; }
+  .quarto-dashboard .bslib-grid { grid-template-rows: minmax(1em, max-content) !important; }
+  .quarto-dashboard .sidebar-content { height: inherit; }
+  .quarto-dashboard .page-layout-custom { min-height: 100vh; }
+  .bslib-sidebar-layout[data-bslib-sidebar-open=desktop] { --bslib-sidebar-js-init-collapsed: true; }
+  .bslib-sidebar-layout > .main { grid-column: 1/3; }
+  .bslib-sidebar-layout:not([data-bslib-sidebar-open=always]):not(.sidebar-collapsed) > .sidebar,
+  .bslib-sidebar-layout:not([data-bslib-sidebar-open=always]):not(.sidebar-collapsed) > .collapse-toggle { z-index: 1; }
+  .bslib-sidebar-layout:not([data-bslib-sidebar-open=always]) { grid-template-columns: 100% 0; }
+  .bslib-sidebar-layout:not([data-bslib-sidebar-open=always]).sidebar-collapsed { grid-template-columns: 0 100%; }
+  .bslib-sidebar-layout:not([data-bslib-sidebar-open=always]):not(.sidebar-right) > .main { padding-left: var(--bslib-sidebar-padding-icon); }
+  .bslib-sidebar-layout:not([data-bslib-sidebar-open=always]) > .main { opacity: 0; transition: opacity var(--bslib-sidebar-transition-easing-x) var(--bslib-sidebar-transition-duration); }
+  .bslib-sidebar-layout:not([data-bslib-sidebar-open=always]).sidebar-collapsed > .main { opacity: 1; }
 }
