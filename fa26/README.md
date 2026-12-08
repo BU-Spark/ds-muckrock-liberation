@@ -13,7 +13,7 @@ fa26/
 │   ├── merge_by_year.py          builds dataset/agency_level/ from the yearly zips
 │   └── clean_text_03_06_11.py    text clean-up used for the component-level text columns
 ├── pipeline/                 yearly update of dataset/component_level/ from the foia.gov API
-│                             (runs monthly on GitHub Actions; see pipeline/README.md)
+│                             (runs on the 1st and 15th of each month on GitHub Actions; see pipeline/README.md)
 └── dataset/
     ├── data_type_map.csv     the 32 data types: number, foia.gov name, file name, column prefix
     ├── raw_agency_level/     raw downloads: <year>/NN_<data type>.csv, agency totals only (no components)

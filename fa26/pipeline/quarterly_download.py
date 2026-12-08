@@ -1,5 +1,9 @@
 """Quarterly data: download and STORE only. The dashboard does not read it.
 
+IDLE BY DEFAULT: nothing runs this script automatically. Run it by hand (below),
+or turn on the GitHub workflow: see "HOW TO TURN IT ON" at the top of
+fa26/pipeline/github_workflows/quarterly-collect.yml.
+
 foia.gov's quarterly reports give, for each agency office: requests received,
 requests processed and backlogged requests in that quarter (fiscal quarters:
 Q1 = Oct-Dec, Q2 = Jan-Mar, Q3 = Apr-Jun, Q4 = Jul-Sep).

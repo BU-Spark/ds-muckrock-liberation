@@ -24,7 +24,7 @@ It runs by itself on GitHub Actions. Nobody has to remember to start it. A perso
 9. [How to verify the automatic update is working](#9-how-to-verify-the-automatic-update-is-working)
 10. [Reports: what each one tells you](#10-reports-what-each-one-tells-you)
 11. [Once a year: reviewing the new year](#11-once-a-year-reviewing-the-new-year)
-12. [Quarterly data (stored only)](#12-quarterly-data-stored-only)
+12. [Quarterly data (idle by default)](#12-quarterly-data-idle-by-default)
 13. [Troubleshooting](#13-troubleshooting)
 14. [Changing the pipeline](#14-changing-the-pipeline)
 15. [Keeping the API key safe](#15-keeping-the-api-key-safe)
@@ -36,13 +36,13 @@ It runs by itself on GitHub Actions. Nobody has to remember to start it. A perso
 
 foia.gov publishes every agency's annual FOIA report. The fiscal year runs October 1 to September 30. Agencies post their reports over the following months, usually early in the next calendar year.
 
-On the 1st of every month, the pipeline asks foia.gov one question: *"Do enough agencies have a report for the next fiscal year yet?"*
+On the 1st and the 15th of every month, the pipeline asks foia.gov one question: *"Do enough agencies have a report for the next fiscal year yet?"*
 
-- **No.** It stops. Nothing changes. This is what happens most months.
+- **No.** It stops. Nothing changes. This is what happens on most runs.
 - **Yes.** It downloads every agency's report, builds the new rows, checks them, adds them to the three files, and opens a **pull request**. The new data reaches the `main` branch only after a person reviews and merges that pull request.
 
 ```
-  every month              only when the new year is ready                        a person
+  1st + 15th               only when the new year is ready                        a person
 ┌──────────┐   ready?   ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌──────────────┐
 │ 1. check │ ─── yes ─▶ │2.download│ ─▶│ 3. build │ ─▶│ 4. check │ ─▶│5. publish│ ─▶│ pull request │ ─▶ merge
 └──────────┘            └──────────┘   └──────────┘   └──────────┘   └──────────┘   └──────────────┘
@@ -57,8 +57,7 @@ On the 1st of every month, the pipeline asks foia.gov one question: *"Do enough 
 ds-muckrock-liberation/                    repo root
 ├── .env                                   your API key, on your laptop only (never committed)
 ├── .github/workflows/                     GitHub only runs workflow files from here
-│   ├── yearly-update.yml                  monthly: the yearly update
-│   └── quarterly-collect.yml              monthly: quarterly data, stored only
+│   └── yearly-update.yml                  1st + 15th: the yearly update
 └── fa26/
     ├── scripts/clean_text_03_06_11.py     text cleaning, shared with FY2008–2025
     ├── pipeline/                          ← THIS FOLDER: the code
@@ -73,20 +72,20 @@ ds-muckrock-liberation/                    repo root
     │   ├── dashboard_check.py             can the dashboard read the new data? (runs its prep.py)
     │   ├── dashboard_test.py              end-to-end: pipeline -> dashboard data = the live dashboard data
     │   ├── self_test.py                   rebuild a published year and compare
-    │   ├── quarterly_download.py          quarterly data (stored only)
+    │   ├── quarterly_download.py          quarterly data (idle: run by hand, section 12)
     │   ├── foia_api.py                    talks to the foia.gov API
     │   ├── config.py                      all settings
     │   ├── field_map.csv                  API field → column name (244 lines)
     │   ├── manual_flags.csv               "Exclude From Component Sum" flags set by people
     │   ├── agency_names.csv               how each agency's name is spelled in the data (128 agencies)
     │   ├── requirements.txt               Python packages
-    │   └── github_workflows/              master copies of the two workflow files
+    │   └── github_workflows/              master copies: yearly-update.yml (in use), quarterly-collect.yml (idle)
     ├── foia_dashboard/                     the dashboard (its own repository; the pipeline never changes it)
     │   ├── pipeline/prep.py               builds docs/data/foia.json from the component master
     │   └── .github/workflows/refresh-data.yml   the dashboard's monthly refresh (the 2nd)
     └── dataset/
         ├── component_level/               the 3 files the dashboard reads (only step 5 writes here)
-        ├── quarterly/                     quarterly data (stored only)
+        ├── quarterly/                     quarterly data (only once the quarterly script has been run)
         └── pipeline_work/                 the pipeline's working area (see its README.md)
             ├── raw_api/                   raw downloads (not in git)
             ├── staging/                   new year before publishing (not in git)
@@ -178,12 +177,13 @@ After saving, each file is read back. The run fails if any row of any other year
 3. **Workflows.** From the repo root:
    ```bash
    mkdir -p .github/workflows
-   cp fa26/pipeline/github_workflows/*.yml .github/workflows/
+   cp fa26/pipeline/github_workflows/yearly-update.yml .github/workflows/
    ```
+   Copy only the yearly workflow. `quarterly-collect.yml` stays idle (section 12).
 4. **GitHub settings** (repo admin):
    - Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
-   - If `main` is protected so that nobody can push to it directly, the quarterly workflow cannot commit. Either allow it, or change that workflow to open a pull request.
-5. **Default branch.** GitHub runs scheduled workflows only from the repository's default branch. So `.github/workflows/yearly-update.yml` (and the quarterly one) must be on the default branch. The job itself checks out `DATA_BRANCH` (`fa26-dev`, the branch the dashboard reads), so `fa26/` only has to exist there.
+   - Only if you turn on the quarterly workflow (section 12): it pushes its CSV directly, so if that branch is protected, allow GitHub Actions to push, or change that workflow to open a pull request.
+5. **Default branch.** GitHub runs scheduled workflows only from the repository's default branch. So `.github/workflows/yearly-update.yml` (and the quarterly one, if you turn it on) must be on the default branch. The job itself checks out `DATA_BRANCH` (`fa26-dev`, the branch the dashboard reads), so `fa26/` only has to exist there.
 
 ## 6. How to check the pipeline is working (on your laptop)
 
@@ -193,7 +193,7 @@ Run these from the repo root. None of them print your key, and none change the p
 |---|---|---|---|
 | 1 | `python -c "import sys; sys.path.insert(0,'fa26/pipeline'); import config; from foia_api import FoiaApi; p=FoiaApi().get(config.API_BASE+'/agency_components', {'page[limit]':'1','fields[agency_component]':'title'}); print('Key works:', p['data'][0]['attributes']['title'])"` | `Key works: ...` | The key is found and accepted |
 | 2 | `python fa26/pipeline/step1_check_new_year.py --year 2025` | `FY2025: 118 agencies have a report ... Ready to build.` | The pipeline asks the API the right question (118 = the published count) |
-| 3 | `python fa26/pipeline/step1_check_new_year.py` | `FY2026: N agencies ... Not ready yet` (until enough have reported) | The normal monthly check |
+| 3 | `python fa26/pipeline/step1_check_new_year.py` | `FY2026: N agencies ... Not ready yet` (until enough have reported) | The normal check (the 1st and the 15th) |
 | 4 | `python fa26/pipeline/self_test.py --year 2025` | A table with 0 differences and **IDENTICAL** | The whole pipeline makes exactly the published data |
 | 5 | `python fa26/pipeline/self_test.py --year 2024` | **IDENTICAL** | Same, for another year |
 | 6 | `python fa26/pipeline/dashboard_test.py --year 2025` | **IDENTICAL** | The dashboard data built from the pipeline is exactly the live dashboard data |
@@ -222,11 +222,13 @@ GitHub Actions is a free service that runs scripts on a GitHub computer at set t
 ```yaml
 on:
   schedule:
-    - cron: "17 9 1 * *"     # minute 17, hour 9 (UTC), day 1, every month
+    - cron: "17 9 1,15 * *"  # minute 17, hour 9 (UTC), days 1 and 15, every month
   workflow_dispatch:          # also a "Run workflow" button
 ```
 
 09:17 UTC is 4:17 am in Boston in winter (5:17 am in summer). GitHub may start a scheduled run a little later when it is busy.
+
+**Why twice a month:** a new year is noticed within about two weeks of being ready. And if the pull request from one run is not merged yet at the next run, that run rebuilds the year with any agencies that reported in the meantime and **updates the same pull request** (same branch, `data/fy<year>`). No second pull request is opened.
 
 **What happens in each run:**
 1. GitHub starts a fresh, empty Linux computer and copies the repo onto it (`actions/checkout`).
@@ -243,7 +245,7 @@ on:
 
 | Result | Colour on GitHub | What changed | What to do |
 |---|---|---|---|
-| Not ready yet (most months) | green ✓ | nothing | nothing |
+| Not ready yet (most runs) | green ✓ | nothing | nothing |
 | Published: pull request opened (once a year) | green ✓ | a new pull request | review and merge it (section 11); the dashboard shows the new year after its next refresh (section 8) |
 | Stopped by check errors or the dashboard check | red ✗ | nothing | read the check report and the dashboard check in the artifact (section 13) |
 | Failed (API down, key missing, …) | red ✗ | nothing | read the run summary (section 13); usually just run it again later |
@@ -293,8 +295,8 @@ When `fa26` is merged into `main`, change **both** branch settings to `main` at 
 4. Optional, for a full test on GitHub: run it with year `2025` and force ticked. It rebuilds FY2025 and opens a pull request. That pull request should show **no changes to the CSVs**, because FY2025 is rebuilt identically; only the report files change. Close that pull request without merging.
 
 **Every month (takes 10 seconds):**
-- On the Actions tab, a new "Yearly FOIA data update" run should appear on the 1st, and a "Quarterly FOIA data" run on the 20th.
-- **If no run appears for a month**, GitHub has switched off the schedule. It does this after 60 days without any commit to the repo. Re-enable it on the workflow's page with "Enable workflow". The monthly quarterly commit normally prevents this.
+- On the Actions tab, a new "Yearly FOIA data update" run should appear on the 1st and the 15th.
+- **If no run appears when expected**, GitHub has switched off the schedule. In a public repository it does this after 60 days without any activity in the repo (GitHub emails a warning first). Re-enable it on the workflow's page with "Enable workflow". The pipeline makes no commits of its own, so this can happen when the repo is quiet, for example between semesters.
 - A red run means something needs a look (section 13). GitHub emails failed scheduled runs to the person who added or last changed the schedule (`cron:` line) in the workflow file.
 
 **Once a year:**
@@ -339,14 +341,22 @@ When the pull request "Data update: FY<year> …" appears:
 5. **Merge** into `fa26-dev` (the pull request already targets it). The component-level files now include the new year.
 6. **Dashboard.** If you merge before the 2nd (12:30 UTC), the dashboard's monthly refresh picks the year up that day. Otherwise, start it by hand: in the dashboard repository, go to Actions → "Refresh dashboard data" → Run workflow. Then check that the page's years end at the new year (section 8).
 
-## 12. Quarterly data (stored only)
+## 12. Quarterly data (idle by default)
 
-`quarterly_download.py` and `.github/workflows/quarterly-collect.yml`:
+The quarterly collection is **ready but switched off**. It makes no downloads and no commits, and uses no space, until the team decides the data is needed.
 
-- It runs on the 20th of every month (10:23 UTC). Each run downloads the last two finished fiscal quarters again (Q1 = Oct–Dec, Q2 = Jan–Mar, Q3 = Apr–Jun, Q4 = Jul–Sep), so late reports are picked up.
-- It saves one row per agency office per quarter (requests received, processed, backlogged) in `fa26/dataset/quarterly/quarterly_component_data.csv`. A quarter that is downloaded again replaces its old rows.
-- It commits only that file, straight to `main`. **The dashboard does not read it.**
-- **Not yet tested against the live API.** Run `python fa26/pipeline/quarterly_download.py` once on your laptop and look at the CSV before relying on it.
+- **What it does when used:** `quarterly_download.py` downloads foia.gov's quarterly reports for the last two finished fiscal quarters (Q1 = Oct–Dec, Q2 = Jan–Mar, Q3 = Apr–Jun, Q4 = Jul–Sep): for each agency office, requests received, processed and backlogged. It stores them in `fa26/dataset/quarterly/quarterly_component_data.csv`, one row per office per quarter. A quarter downloaded again replaces its old rows. **The dashboard does not read this file.**
+- **Why it is off:** nothing uses the quarterly data yet, and a monthly commit would grow the repository for no benefit.
+- **Where it is kept:** the script `fa26/pipeline/quarterly_download.py` and the workflow `fa26/pipeline/github_workflows/quarterly-collect.yml`. The workflow is **not** in `.github/workflows/`, so GitHub never runs it.
+
+**Run it by hand** (on your laptop, needs the key):
+```bash
+python fa26/pipeline/quarterly_download.py                       # the last two finished quarters
+python fa26/pipeline/quarterly_download.py --year 2026 --quarter 4
+```
+It has not been tested against the live API yet: look at the CSV before relying on it. Do not commit the CSV unless the team wants the data kept.
+
+**Turn on the automatic collection (the 20th of every month):** follow "HOW TO TURN IT ON" at the top of `fa26/pipeline/github_workflows/quarterly-collect.yml`: test the script, set `DATA_BRANCH`, copy the file to `.github/workflows/` on `main`, make sure Actions may push to that branch, then run it once with "Run workflow". **To turn it off again**, delete `.github/workflows/quarterly-collect.yml`.
 
 ## 13. Troubleshooting
 
@@ -355,7 +365,7 @@ When the pull request "Data update: FY<year> …" appears:
 | `FOIA_API_KEY is not set` | No `.env` (laptop) or no secret (GitHub) | Laptop: `.env` in the repo root with `FOIA_API_KEY=...`. GitHub: add the repository secret. |
 | `HTTP 403 ... the API key was refused` | Wrong key | Copy the key again; on GitHub, update the secret. |
 | `The API kept failing (HTTP 5xx / connection problem)` | foia.gov is down or slow | Run again later (GitHub: "Re-run jobs"). |
-| `Not ready yet` | Too few agencies have reported | Normal; wait for next month. |
+| `Not ready yet` | Too few agencies have reported | Normal; wait for the next check (the 1st or the 15th). |
 | `ERROR: ... columns differ from the published file` | foia.gov added or renamed a field | Compare the API fields with `field_map.csv`; add or rename the column on purpose, then re-run the self-test. |
 | `ERROR: Duplicate master keys` or `More than one Agency Overall row` | An unusual report structure | Look at that agency's report on foia.gov and in `raw_api/`; adjust `step3_build_tables.py`; re-run the self-test. |
 | `The API answer is missing a part ... include list` | The API stopped sending a part of the report | Add the part to `ANNUAL_INCLUDES` in `foia_api.py`. |
@@ -364,7 +374,7 @@ When the pull request "Data update: FY<year> …" appears:
 | `ERROR: The dashboard's prep.py cannot read the updated master table: ...` | A value or column the dashboard cannot read | The message names the value and column. If foia.gov's value is real, ask the dashboard team to handle it in `prep.py`; if a column is new, they add its label to `column_mapping.csv`. Then run the pipeline again. |
 | The new year is merged but not on the dashboard | The dashboard refreshes only on the 2nd, or it reads another branch | Check that `DATA_BRANCH` = the dashboard's `SOURCE_BRANCH`. Start "Refresh dashboard data" by hand in the dashboard repository. |
 | Self-test says DIFFERENCES FOUND | The pipeline no longer matches the published data | Open `self_test_FY<year>_differences.csv`; the column and both values show what to fix. |
-| No run on the Actions tab for over a month | The schedule was switched off after 60 days without commits | Actions → the workflow → "Enable workflow". |
+| No yearly run on the Actions tab for over two weeks | The schedule was switched off after 60 days without commits | Actions → the workflow → "Enable workflow". |
 | The pull request was not created | Actions may not create pull requests in this repo | Repo admin: Settings → Actions → General → allow it. |
 
 ## 14. Changing the pipeline
@@ -403,6 +413,8 @@ When the pull request "Data update: FY<year> …" appears:
 | Nov 30, 2026 | **Full rebuild test**: the three tables emptied (header only), FY2008–2023 rebuilt with `run_years.py`, then FY2024 and FY2025 one at a time with `run_pipeline.py` (normal checks), the dashboard data built with its `prep.py` after each stage | First run: FY2008–2018 had **0 different values**, but a few rows were labelled differently from the October build (one-organization rule, e.g. MSPB 2010; offices only in the 06 list; no `second_entry` in 06). The pipeline now uses the October build's rules: all 11 years then identical. Also fixed: the check compared a rebuilt year with the newest year instead of itself. |
 | Nov 30, 2026 | Full rebuild test, final result | **All three CSVs byte-for-byte identical to the original files** (8,139 / 13,903 / 16,532 rows, FY2008–2025); the dashboard data built from them: **"No figure changed"** compared with the live `foia.json` (6,338,479 bytes). Every year passed the checks and the dashboard check. |
 | Dec 1, 2026 | `pytest tests/` with the API files of every year on disk | 22 passed, 0 skipped (incl. rebuilding FY2025 exactly and pipeline → dashboard data = live dashboard data) |
-| — | GitHub Actions run, and the quarterly script, against the live API | not run yet |
+| Dec 7, 2026 | After merging the final dashboard (`fa26/foia_dashboard`): `pytest`, a full FY2025 run with `--no-publish`, `dashboard_test.py`, `self_test.py` | 13 passed; 0 errors, dashboard check passed; dashboard data IDENTICAL to the live `foia.json`; FY2025 IDENTICAL (425 / 822 / 1101 rows, 0 different cells) |
+| — | GitHub Actions run against the live API | not run yet |
+| — | The quarterly script against the live API | not run yet (idle by default, section 12) |
 
 Add a line here each time you run a test or the yearly update.

@@ -6,7 +6,7 @@
    (for example 2026).
 3. The new year is "ready" when at least READY_SHARE_OF_LAST_YEAR (config.py)
    of last year's agencies have reported. Until then the pipeline waits for
-   next month.
+   the next check (the 1st or the 15th of the month).
 
 Run on its own:   python fa26/pipeline/step1_check_new_year.py
 """
@@ -79,7 +79,7 @@ def main():
     print(f"Newest year already published: {'FY%s' % r['latest_published'] if r['latest_published'] else 'none (empty table)'}")
     print(f"FY{r['year']}: {r['reported']} agencies have a report on foia.gov "
           f"(need {r['needed']}, = {config.READY_SHARE_OF_LAST_YEAR:.0%} of {r['last_year_count']}).")
-    print("Ready to build." if r["ready"] else "Not ready yet; try again next month.")
+    print("Ready to build." if r["ready"] else "Not ready yet; try again at the next check.")
 
 
 if __name__ == "__main__":

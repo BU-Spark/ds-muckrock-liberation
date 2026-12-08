@@ -16,7 +16,7 @@ pipeline_work/
 │   │   ├── page_001.json …            one file per API page (5 agency reports each)
 │   │   └── download_log.csv           one line per report: page, agency, title, status
 │   ├── FY2026.partial/                only while a download is running; replaced at the end
-│   └── quarterly/FY2026_Q4/ …         quarterly downloads
+│   └── quarterly/FY2026_Q4/ …         quarterly downloads (only if the quarterly script is run)
 ├── staging/                           a year built but not yet published               (not in git)
 │   ├── FY2026/
 │   │   ├── component_master_no_03_06_11.csv

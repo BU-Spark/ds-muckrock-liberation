@@ -5,11 +5,13 @@
 #     mkdir -p .github/workflows
 #     cp fa26/pipeline/github_workflows/yearly-update.yml .github/workflows/
 #
-# Every month it checks whether the next fiscal year is on foia.gov for enough
-# agencies. Most months it finds nothing and stops. When the year is ready it
+# Twice a month (the 1st and the 15th) it checks whether the next fiscal year is
+# on foia.gov for enough agencies. Most runs find nothing and stop. When the year is ready it
 # downloads, builds, checks (including that the dashboard can read the data) and
 # adds it to the three component-level CSVs, then opens a pull request with the
 # check report. Nothing reaches DATA_BRANCH until someone reviews and merges it.
+# If that pull request is still open at the next run, the run rebuilds the year
+# (with any agencies that reported since) and updates the same pull request.
 #
 # Connection with the dashboard (fa26/foia_dashboard, its own repository):
 # the dashboard's refresh-data.yml runs on the 2nd of every month and reads
@@ -25,7 +27,7 @@ name: Yearly FOIA data update
 
 on:
   schedule:
-    - cron: "17 9 1 * *"        # 1st of every month, 09:17 UTC
+    - cron: "17 9 1,15 * *"     # 1st and 15th of every month, 09:17 UTC
   workflow_dispatch:             # adds a "Run workflow" button on the Actions tab
     inputs:
       year:

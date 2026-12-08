@@ -1,14 +1,35 @@
 # Quarterly FOIA data: download and store only (the dashboard does not read it).
 #
-# Copy this file to .github/workflows/ at the ROOT of the repository:
-#     cp fa26/pipeline/github_workflows/quarterly-collect.yml .github/workflows/
+# ===========================================================================
+# IDLE BY DEFAULT. This file is kept here ready to use, but it does NOT run.
+# GitHub only runs workflow files that are in .github/workflows/ at the ROOT of
+# the repository, and this copy is not there. So nothing is downloaded or
+# committed, and no space is used, until someone turns it on.
 #
-# Runs on the 20th of every month and downloads the last two finished fiscal
-# quarters again, so agencies that report late are picked up. It commits only
-# fa26/dataset/quarterly/quarterly_component_data.csv, on DATA_BRANCH. The
-# dashboard does not read that file. The monthly commit also
-# keeps the repository active, so GitHub does not switch off the yearly
-# schedule (scheduled workflows stop after 60 days without any commit).
+# HOW TO TURN IT ON
+#   1. Try the script once on your laptop (needs FOIA_API_KEY in .env) and
+#      look at the CSV it writes, fa26/dataset/quarterly/quarterly_component_data.csv:
+#          python fa26/pipeline/quarterly_download.py
+#   2. Set DATA_BRANCH below to the branch that holds the data (the same as
+#      in yearly-update.yml).
+#   3. Copy this file to the workflow folder at the repo root, and commit it
+#      to the default branch (main):
+#          mkdir -p .github/workflows
+#          cp fa26/pipeline/github_workflows/quarterly-collect.yml .github/workflows/
+#   4. Check the repository settings: the FOIA_API_KEY secret is set (the
+#      yearly update uses it too), and GitHub Actions may push to DATA_BRANCH.
+#      If that branch is protected, allow it, or change the last step to open
+#      a pull request.
+#   5. Actions tab -> "Quarterly FOIA data (stored only)" -> Run workflow, once
+#      by hand, and check the commit it makes.
+#
+# HOW TO TURN IT OFF AGAIN: delete .github/workflows/quarterly-collect.yml.
+# ===========================================================================
+#
+# Once turned on, it runs on the 20th of every month and downloads the last two
+# finished fiscal quarters again, so agencies that report late are picked up.
+# It commits only fa26/dataset/quarterly/quarterly_component_data.csv, on
+# DATA_BRANCH.
 
 name: Quarterly FOIA data (stored only)
 

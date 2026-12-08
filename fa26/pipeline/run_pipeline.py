@@ -1,6 +1,6 @@
 """Runs the whole yearly update: steps 1 to 5 in order.
 
-    python fa26/pipeline/run_pipeline.py                 # normal run (what GitHub runs every month)
+    python fa26/pipeline/run_pipeline.py                 # normal run (what GitHub runs on the 1st and 15th)
     python fa26/pipeline/run_pipeline.py --year 2026     # check and build a given year
     python fa26/pipeline/run_pipeline.py --year 2026 --force         # build even if few agencies reported
     python fa26/pipeline/run_pipeline.py --year 2026 --offline       # reuse the raw files already downloaded
