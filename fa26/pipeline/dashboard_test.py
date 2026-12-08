@@ -5,7 +5,7 @@ It acts as if a year that is already published were the new year:
   2. build it with the pipeline (step 3),
   3. put it into the master table in place of the published rows of that year,
   4. run the dashboard's own prep.py on that table (in a temporary folder),
-  5. compare the result with the dashboard's live data file, dashboard_v4d/docs/data/foia.json.
+  5. compare the result with the dashboard's live data file, foia_dashboard/docs/data/foia.json.
 
 "IDENTICAL" means: when the pipeline adds a year, the dashboard shows exactly what it would show if
 the data had been made by hand. Nothing in component_level/ or in the dashboard folder is changed.

@@ -1,7 +1,7 @@
 """Dashboard check: can the dashboard read the data after this update?
 
-The dashboard (fa26/dashboard_v4d) builds its one data file, docs/data/foia.json, from
-component_master_no_03_06_11.csv with its own script, dashboard_v4d/pipeline/prep.py. Its monthly
+The dashboard (fa26/foia_dashboard) builds its one data file, docs/data/foia.json, from
+component_master_no_03_06_11.csv with its own script, foia_dashboard/pipeline/prep.py. Its monthly
 workflow (refresh-data.yml, on the 2nd) runs that script on the team repository's component table.
 
 This check runs the same prep.py on the master table as it will be after publishing (the published

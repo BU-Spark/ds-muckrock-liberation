@@ -11,7 +11,7 @@
 # adds it to the three component-level CSVs, then opens a pull request with the
 # check report. Nothing reaches DATA_BRANCH until someone reviews and merges it.
 #
-# Connection with the dashboard (fa26/dashboard_v4d, its own repository):
+# Connection with the dashboard (fa26/foia_dashboard, its own repository):
 # the dashboard's refresh-data.yml runs on the 2nd of every month and reads
 # fa26/dataset/component_level/ from BU-Spark/ds-muckrock-liberation, branch
 # SOURCE_BRANCH. DATA_BRANCH below must be the same branch, so the merged

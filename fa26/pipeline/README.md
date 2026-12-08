@@ -8,7 +8,7 @@ This pipeline keeps the dashboard data up to date. Once a year it adds the newes
 | `other_reasons_03_11.csv` | One row per "Other" reason (data types 03 and 11) |
 | `exemption_statutes_06.csv` | One row per Exemption 3 statute (data type 06) |
 
-The new year comes out in exactly the same format as FY2008–2025: the same columns, row types and text cleaning. The dashboard (`fa26/dashboard_v4d`) needs no changes: it picks up the new year by itself on its next monthly refresh (section 8). Before anything is published, the pipeline runs the dashboard's own `prep.py` on the new data, to make sure the dashboard can read it.
+The new year comes out in exactly the same format as FY2008–2025: the same columns, row types and text cleaning. The dashboard (`fa26/foia_dashboard`) needs no changes: it picks up the new year by itself on its next monthly refresh (section 8). Before anything is published, the pipeline runs the dashboard's own `prep.py` on the new data, to make sure the dashboard can read it.
 
 It runs by itself on GitHub Actions. Nobody has to remember to start it. A person only reviews one pull request per year.
 
@@ -81,7 +81,7 @@ ds-muckrock-liberation/                    repo root
     │   ├── agency_names.csv               how each agency's name is spelled in the data (128 agencies)
     │   ├── requirements.txt               Python packages
     │   └── github_workflows/              master copies of the two workflow files
-    ├── dashboard_v4d/                     the dashboard (its own repository; the pipeline never changes it)
+    ├── foia_dashboard/                     the dashboard (its own repository; the pipeline never changes it)
     │   ├── pipeline/prep.py               builds docs/data/foia.json from the component master
     │   └── .github/workflows/refresh-data.yml   the dashboard's monthly refresh (the 2nd)
     └── dataset/
@@ -114,7 +114,7 @@ You can run each step on its own (`python fa26/pipeline/<script> --help`), but n
 - `field_map.csv` says which API field fills each of the 244 columns. `component_field` is used for an office row and `overall_field` for the Agency Overall row. It was made from foia.gov's own code (the "Create a report" page and the XML export in usdoj/foia-api).
 - **One-organization agency**: no office named, or one office and no data type where it sits next to entries linked to no office. A second entry for the same office does not count (FY2010 MSPB, FY2025 FRB and NARA). It gets only the Agency Overall row. Where foia.gov has no total, that one entry's own value is used (added up if it has two entries in a data type). In 06, its statutes are Agency Overall rows.
 - **Agency with offices**: each office gets a `component` row, also an office that appears only in the 06 statute list (an empty row). A second entry for the same office in one data type gets a `second_entry` row. An entry linked to no office gets a `no_component` row. In 06, an office listed twice under one statute keeps `component`.
-- These are the rules of the October build that made FY2008–2025 (`dashboard_v4d/pipeline/build_component_tables_from_api.py`); the full rebuild test showed the pipeline now gives exactly its tables.
+- These are the rules of the October build that made FY2008–2025 (`foia_dashboard/pipeline/build_component_tables_from_api.py`); the full rebuild test showed the pipeline now gives exactly its tables.
 - **Agency names** come from `agency_names.csv` (one spelling per abbreviation, the same in all 18 years), then from the published data. A new agency keeps foia.gov's spelling and step 4 warns about it; add it to `agency_names.csv` if it should be spelled differently. Double spaces inside names become single.
 
 ## 4. What it checks
@@ -207,7 +207,7 @@ After any run, `fa26/dataset/pipeline_work/last_run_summary.md` shows what happe
 ### The full rebuild test (all years from empty tables)
 
 The strongest test is to rebuild FY2008–2025 from the API and compare the result with the published files and the dashboard:
-1. Back up the three CSVs and `dashboard_v4d/docs/data/foia.json` outside the repo, and copy `dashboard_v4d/docs` to a test folder.
+1. Back up the three CSVs and `foia_dashboard/docs/data/foia.json` outside the repo, and copy `foia_dashboard/docs` to a test folder.
 2. Replace the three CSVs with header-only files. Undo at any time with `git restore fa26/dataset/component_level/`.
 3. Rebuild: `python fa26/pipeline/run_years.py --from 2008 --to 2023`, then `run_pipeline.py --year 2024` and `--year 2025`. On a Mac, put `caffeinate -i` in front so the computer does not sleep during the downloads (about 5 minutes per year). If a connection error stops it, run the same command again with `--from` the year that failed; finished years stay done. With the API files already downloaded, add `--offline` (about a minute per year).
 4. After each stage, build the test dashboard's data with the dashboard's `prep.py` (`--out <test folder>/docs/data`) and open it with `tools/serve.py`.
@@ -252,7 +252,7 @@ on:
 
 ## 8. How the update reaches the dashboard
 
-The dashboard is a separate project in `fa26/dashboard_v4d` (live page: https://crazythursv50.github.io/DS701-Muckrock-Foia-project-dashboard/). It does not read the CSVs directly. Its own workflow, `refresh-data.yml`, runs **on the 2nd of every month, 12:30 UTC**, and does this:
+The dashboard is a separate project in `fa26/foia_dashboard` (live page: https://crazythursv50.github.io/DS701-Muckrock-Foia-project-dashboard/). It does not read the CSVs directly. Its own workflow, `refresh-data.yml`, runs **on the 2nd of every month, 12:30 UTC**, and does this:
 1. It copies `fa26/dataset/component_level/` and `fa26/dataset/data_type_map.csv` from **BU-Spark/ds-muckrock-liberation, branch `fa26-dev`** (its `SOURCE_BRANCH`).
 2. It runs `pipeline/prep.py` on `component_master_no_03_06_11.csv`. That builds `docs/data/foia.json`, the one file the page reads.
 3. If any figure changed, it commits `foia.json` and the CSVs, and GitHub Pages redeploys the page. If nothing changed, it does nothing.
@@ -270,7 +270,7 @@ The page takes the first and last year from the data, so a new year appears with
 
 **Three things must match:**
 
-| What | Pipeline (`.github/workflows/yearly-update.yml`) | Dashboard (`dashboard_v4d/.github/workflows/refresh-data.yml`) |
+| What | Pipeline (`.github/workflows/yearly-update.yml`) | Dashboard (`foia_dashboard/.github/workflows/refresh-data.yml`) |
 |---|---|---|
 | Branch | `DATA_BRANCH: fa26-dev`. The job checks out this branch, and the pull request goes into it. | `SOURCE_BRANCH: fa26-dev` |
 | Files | writes `fa26/dataset/component_level/*.csv` | reads `fa26/dataset/component_level` and `fa26/dataset/data_type_map.csv` |

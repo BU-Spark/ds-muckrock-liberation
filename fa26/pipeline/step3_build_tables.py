@@ -21,7 +21,7 @@ How a report becomes rows (see component_level/README.md for the meaning):
   in the 06 statutes: an empty row), a second entry for the same office in a data
   type gets a "second_entry" row, and an entry linked to no office gets a
   "no_component" row. In 06, an office listed twice under one statute stays "component".
-- These are the rules of the October build (dashboard_v4d/pipeline/build_component_tables_from_api.py).
+- These are the rules of the October build (foia_dashboard/pipeline/build_component_tables_from_api.py).
 - Values are copied as the API gives them; only spaces around them are removed.
   The text columns of 03/11 and 06 are cleaned with scripts/clean_text_03_06_11.py.
 - Exclude From Component Sum flags come from manual_flags.csv (set by people).

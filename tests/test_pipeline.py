@@ -1,4 +1,4 @@
-"""Tests for the yearly data pipeline (fa26/pipeline) and its connection with the dashboard (fa26/dashboard_v4d).
+"""Tests for the yearly data pipeline (fa26/pipeline) and its connection with the dashboard (fa26/foia_dashboard).
 
 Run from the repo root:   pytest tests/test_pipeline.py -v
 
@@ -36,7 +36,7 @@ import step4_validate as step4  # noqa: E402
 import step5_publish as step5  # noqa: E402
 
 PUBLISHED = FA26 / "dataset" / "component_level"
-needs_dashboard = pytest.mark.skipif(not config.DASHBOARD_PREP.exists(), reason="no dashboard folder (fa26/dashboard_v4d)")
+needs_dashboard = pytest.mark.skipif(not config.DASHBOARD_PREP.exists(), reason="no dashboard folder (fa26/foia_dashboard)")
 
 
 # ---------------------------------------------------------------- helpers

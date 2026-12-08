@@ -23,7 +23,7 @@ DATA_TYPE_MAP = DATASET_DIR / "data_type_map.csv"       # the 32 data types (the
 # The dashboard builds its data file docs/data/foia.json from the component master with its own
 # pipeline/prep.py. The pipeline runs that script on the new data, in a temporary folder, to make
 # sure the dashboard can read it. If the folder is not there, the dashboard check is skipped.
-DASHBOARD_DIR = FA26_DIR / "dashboard_v4d"
+DASHBOARD_DIR = FA26_DIR / "foia_dashboard"
 DASHBOARD_PREP = DASHBOARD_DIR / "pipeline" / "prep.py"
 DASHBOARD_JSON = DASHBOARD_DIR / "docs" / "data" / "foia.json"
 
