@@ -81,7 +81,8 @@ ds-muckrock-liberation/                    repo root
     │   ├── requirements.txt               Python packages
     │   └── github_workflows/              master copies: yearly-update.yml (in use), quarterly-collect.yml (idle)
     ├── foia_dashboard/                     the dashboard (its own repository; the pipeline never changes it)
-    │   └── pipeline/prep.py               builds docs/data/foia.json from the component master
+    │   ├── pipeline/prep.py               builds docs/data/foia.json from the component master
+    │   └── .github/workflows/refresh-data.yml   the dashboard's monthly refresh (the 2nd)
     └── dataset/
         ├── component_level/               the 3 files the dashboard reads (only step 5 writes here)
         ├── quarterly/                     quarterly data (only once the quarterly script has been run)
@@ -182,7 +183,7 @@ After saving, each file is read back. The run fails if any row of any other year
 4. **GitHub settings** (repo admin):
    - Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
    - Only if you turn on the quarterly workflow (section 12): it pushes its CSV directly, so if that branch is protected, allow GitHub Actions to push, or change that workflow to open a pull request.
-5. **Default branch.** GitHub runs scheduled workflows only from the repository's default branch. So `.github/workflows/yearly-update.yml` (and the quarterly one, if you turn it on) must be on the default branch. The job itself checks out `DATA_BRANCH` (`fa26-dev`, the branch that holds the pipeline and receives data PRs), so `fa26/` only has to exist there.
+5. **Default branch.** GitHub runs scheduled workflows only from the repository's default branch. So `.github/workflows/yearly-update.yml` (and the quarterly one, if you turn it on) must be on the default branch. The job itself checks out `DATA_BRANCH` (`fa26-dev`, the branch the dashboard reads), so `fa26/` only has to exist there.
 
 ## 6. How to check the pipeline is working (on your laptop)
 
@@ -253,14 +254,37 @@ on:
 
 ## 8. How the update reaches the dashboard
 
-The pipeline checks the rebuilt component master with the dashboard's own
-`prep.py` in a temporary directory. After merging a data update into
-`fa26-dev`, follow the [dashboard build instructions](../foia_dashboard/README.md)
-to regenerate the team's `docs/data/foia.json`.
+The dashboard is a separate project in `fa26/foia_dashboard` (live page: https://crazythursv50.github.io/DS701-Muckrock-Foia-project-dashboard/). It does not read the CSVs directly. Its own workflow, `refresh-data.yml`, runs **on the 2nd of every month, 12:30 UTC**, and does this:
+1. It copies `fa26/dataset/component_level/` and `fa26/dataset/data_type_map.csv` from **BU-Spark/ds-muckrock-liberation, branch `fa26-dev`** (its `SOURCE_BRANCH`).
+2. It runs `pipeline/prep.py` on `component_master_no_03_06_11.csv`. That builds `docs/data/foia.json`, the one file the page reads.
+3. If any figure changed, it commits `foia.json` and the CSVs, and GitHub Pages redeploys the page. If nothing changed, it does nothing.
 
-The [public dashboard](https://crazythursv50.github.io/DS701-Muckrock-Foia-project-dashboard/)
-has its own [update workflow](https://github.com/CrazyThursV50/DS701-Muckrock-Foia-project-dashboard/blob/main/.github/workflows/update-data.yml)
-that fetches reports directly from foia.gov.
+The page takes the first and last year from the data, so a new year appears without any change to the page.
+
+```
+ team repo (this pipeline)                                       dashboard repo
+ 1st of the month   yearly-update.yml ── pull request into fa26-dev
+                                              │ a person merges
+                                              ▼
+                    fa26-dev: fa26/dataset/component_level/*.csv
+ 2nd of the month                             └──────────────────▶ refresh-data.yml: prep.py -> foia.json -> page
+```
+
+**Three things must match:**
+
+| What | Pipeline (`.github/workflows/yearly-update.yml`) | Dashboard (`foia_dashboard/.github/workflows/refresh-data.yml`) |
+|---|---|---|
+| Branch | `DATA_BRANCH: fa26-dev`. The job checks out this branch, and the pull request goes into it. | `SOURCE_BRANCH: fa26-dev` |
+| Files | writes `fa26/dataset/component_level/*.csv` | reads `fa26/dataset/component_level` and `fa26/dataset/data_type_map.csv` |
+| Format | 8 ID columns + the 244 data columns, as FY2008–2025 | `prep.py` needs every column to have a label in `column_mapping.csv` |
+
+When `fa26` is merged into `main`, change **both** branch settings to `main` at the same time.
+
+**Timing.** The pipeline opens its pull request on the 1st. The dashboard refreshes on the 2nd and shows whatever is on `fa26-dev` then.
+- If the pull request is merged before the 2nd, 12:30 UTC, the new year is on the page the same day.
+- If it is merged later, either wait for next month's refresh, or start the dashboard's refresh by hand: in the dashboard repository, go to Actions → "Refresh dashboard data" → Run workflow.
+
+**How to check that the dashboard has the new year:** after the refresh, the dashboard repository has a commit "Data refresh from BU-Spark/ds-muckrock-liberation (fa26-dev)". On the page, the years shown should end at the new year.
 
 ## 9. How to verify the automatic update is working
 
@@ -315,7 +339,7 @@ When the pull request "Data update: FY<year> …" appears:
    - *Components do not add up*, *blank totals*, *negative numbers*: add them to "Known issues" in `component_level/README.md` and `component_documentation.md`.
 4. **Update the documentation.** Add the Summary line to the per-year tables in `dataset_documentation/FOIA_dataset_documentation.md` and `component_level/component_documentation.md`. Change "FY2008–2025" to the new range where it appears.
 5. **Merge** into `fa26-dev` (the pull request already targets it). The component-level files now include the new year.
-6. **Dashboard.** Rebuild the team dashboard JSON from the merged component master as described in section 8.
+6. **Dashboard.** If you merge before the 2nd (12:30 UTC), the dashboard's monthly refresh picks the year up that day. Otherwise, start it by hand: in the dashboard repository, go to Actions → "Refresh dashboard data" → Run workflow. Then check that the page's years end at the new year (section 8).
 
 ## 12. Quarterly data (idle by default)
 
@@ -348,7 +372,7 @@ It has not been tested against the live API yet: look at the CSV before relying 
 | `These agencies have more than one FY<year> report` | foia.gov has two reports for one agency | Check foia.gov; usually one is a draft or a correction. Wait, or ask foia.gov. |
 | `other years changed while saving` | Should never happen | Do not commit; restore the files with `git restore fa26/dataset/component_level/`. |
 | `ERROR: The dashboard's prep.py cannot read the updated master table: ...` | A value or column the dashboard cannot read | The message names the value and column. If foia.gov's value is real, ask the dashboard team to handle it in `prep.py`; if a column is new, they add its label to `column_mapping.csv`. Then run the pipeline again. |
-| The new year is merged but absent from the team dashboard | The dashboard JSON still needs to be rebuilt | Run the dashboard build in section 8. |
+| The new year is merged but not on the dashboard | The dashboard refreshes only on the 2nd, or it reads another branch | Check that `DATA_BRANCH` = the dashboard's `SOURCE_BRANCH`. Start "Refresh dashboard data" by hand in the dashboard repository. |
 | Self-test says DIFFERENCES FOUND | The pipeline no longer matches the published data | Open `self_test_FY<year>_differences.csv`; the column and both values show what to fix. |
 | No yearly run on the Actions tab for over two weeks | The schedule was switched off after 60 days without commits | Actions → the workflow → "Enable workflow". |
 | The pull request was not created | Actions may not create pull requests in this repo | Repo admin: Settings → Actions → General → allow it. |
@@ -359,8 +383,8 @@ It has not been tested against the live API yet: look at the CSV before relying 
 |---|---|---|
 | When a year counts as ready (93%) | `READY_SHARE_OF_LAST_YEAR` in `config.py` | nothing else |
 | How patient the downloader is | `MAX_RETRIES`, `REQUEST_TIMEOUT_SECONDS`, `PAUSE_BETWEEN_REQUESTS_SECONDS` in `config.py` | nothing else |
-| The run days and times | the `cron:` lines in `pipeline/github_workflows/*.yml` | copy them to `.github/workflows/` again |
-| The branch the data goes to | `DATA_BRANCH` in both `pipeline/github_workflows/*.yml` | copy the workflow to `.github/workflows/` again |
+| The run days and times | the `cron:` lines in `pipeline/github_workflows/*.yml` | copy them to `.github/workflows/` again; keep the yearly run before the dashboard's refresh on the 2nd |
+| The branch the data goes to | `DATA_BRANCH` in both `pipeline/github_workflows/*.yml` | the same change in the dashboard's `SOURCE_BRANCH`; copy the files to `.github/workflows/` again |
 | An "Exclude From Component Sum" flag | `manual_flags.csv` | rebuild the year (`--offline`) |
 | Which API field fills a column | `field_map.csv` | **self-test 2025 and 2024, dashboard test, pytest** |
 | How rows are built | `step3_build_tables.py` | **self-test 2025 and 2024, dashboard test, pytest** |

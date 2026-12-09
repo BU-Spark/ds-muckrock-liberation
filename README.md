@@ -345,22 +345,22 @@ Open a final Pull Request from dev to main.
 - Explored each data type (each member took 8 of the 32), built per-agency files for all 128 agencies, and analyzed the guiding questions.
 - Built the dashboard through several versions with client feedback at each meeting; the final version (v4d) is in `fa26/foia_dashboard/` and live on GitHub Pages.
 - Built and tested a refresh pipeline that adds a new fiscal year from the foia.gov API and only publishes after checks pass.
-- Wrote the [public guides](fa26/guide/) and [dataset handoff documentation](dataset-documentation/DATASETDOC-fa26.md).
+- Wrote a public guide draft and the dataset documentation.
 
 ### Next tasks
 
-1. **Review the integration for `fa26-dev`.** The [yearly pipeline](fa26/pipeline/README.md), [final dashboard](fa26/foia_dashboard/README.md), [public guides](fa26/guide/), and [analysis notebook](fa26/analysis/README.md) are together on the integration branch.
+1. **Merge the remaining branch work into `fa26-dev`.** The yearly update pipeline (`fa26/pipeline/` on `fa26-Jerry`) and the API build scripts for the component tables (`fa26_pipeline_dashboard_test`) are not on `fa26-dev` yet; `fa26/README.md` notes that the component build script is missing there.
 2. **Move the live dashboard to a BU Spark! or MuckRock GitHub account.** It currently runs from a team member's personal account.
-3. **Set up the yearly update in the team repo.** Once the pipeline is on `fa26-dev`, merge the scheduler into the default branch through a PR. Confirm the Actions secret and PR creation policy, and review the readiness rule with the team.
-4. **Add FY2026** once enough agencies have filed, and refresh FY2025 if source revisions warrant it.
+3. **Set up the yearly update in this repo** (GitHub Actions + a foia.gov API key as a repository secret) and agree on the rule for adding a new year: wait until DHS has filed, because DHS is about 60% of all requests.
+4. **Add FY2026** when agencies file it (usually early in the next calendar year), and refresh FY2025, which was still incomplete when we downloaded it.
 5. **Finish and publish the public guide** with the client's feedback, and link it from the dashboard.
 6. **Clean names for analysis:** group the 1,588 different spellings of Exemption 3 statutes, and match agency and component names that change across years.
 7. Optional, if the client asks: quarterly data (the pipeline has an idle quarterly section), more storylines on the dashboard start page.
 
 ### Guidance to start quickly
 
-- **Week 1:** read the [FA26 README](fa26/README.md) and the [component data README](fa26/dataset/component_level/README.md), run the dashboard locally, and open the live dashboard next to the data to see how each chart is built (`fa26/foia_dashboard/pipeline/prep.py` turns the component table into `docs/data/foia.json`).
+- **Week 1:** read the three READMEs above, run the dashboard locally, and open the live dashboard next to the data to see how each chart is built (`fa26/foia_dashboard/pipeline/prep.py` turns the component table into `docs/data/foia.json`).
 - **Week 1–2:** meet the client with the list of next tasks above and confirm which ones they want first. Ask about hosting (task 2) early.
-- **Week 2:** review the integration and run the pipeline tests before merging into `fa26-dev`.
+- **Week 2:** do task 1 first. Once everything is on `fa26-dev`, the pipeline and dashboard can be tested together in one place.
 - Use the known-issues lists in the READMEs before reporting a "bug" in the numbers; most odd values are in foia.gov's own data.
 - Read [`fa26/lessons-learned.md`](fa26/lessons-learned.md) before planning the semester.

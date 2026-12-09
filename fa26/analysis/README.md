@@ -20,7 +20,7 @@ cd fa26/analysis
 jupyter notebook foia_comprehensive_analysis.ipynb
 ```
 
-The notebook reads `../dataset/component_level/component_master_no_03_06_11.csv`, so it runs from `fa26/analysis/` with the dataset included on the integration branch.
+The notebook reads `../dataset/component_level/component_master_no_03_06_11.csv`, so it runs from `fa26/analysis/` on a branch that has the dataset (`fa26-dev`).
 
 ## What is analysed
 
