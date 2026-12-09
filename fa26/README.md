@@ -51,3 +51,42 @@ All data is public and comes from foia.gov in four ways:
 pip install pandas playwright
 playwright install chromium
 ```
+
+## Storyline notebooks and per-agency tools
+
+[Jingyi’s storylines](storyline/) cover personnel costs, staffing and backlog,
+and cost and output across agencies. Run the notebooks from `fa26/storyline/`
+with the dependencies in [requirements.txt](storyline/requirements.txt). They
+use the component CSV snapshot and CPI data bundled in that folder.
+
+[Jingyi’s FOIA.gov downloader](dataset/foia_agency_downloader.py) uses Playwright
+to export reports for an agency and its components. From the repository root,
+install Playwright and its Chromium browser, then run the script with the
+agency name as it appears on FOIA.gov.
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python fa26/dataset/foia_agency_downloader.py \
+  --agency "Administrative Conference of the United States" \
+  --report annual --headless --output /tmp/foia-agency-download
+```
+
+[Bekayim’s standalone exporter](scripts/agency_files_yearly.py) uses FOIA.gov’s
+FY2008–FY2025 bulk ZIPs to write one CSV per agency, with metrics as rows and
+fiscal years as columns. It uses the [agency list](scripts/agency_presence_2008_2025.csv)
+to map names across years. Jerry’s pipeline and Tianqi’s dashboard use their
+own inputs.
+
+```bash
+python -m pip install pandas requests
+python fa26/scripts/agency_files_yearly.py \
+  --agencies fa26/scripts/agency_presence_2008_2025.csv \
+  --start 65 --end 128 --out /tmp/foia-agency-files --cache /tmp/foia-bulk-zips
+```
+
+**Known exporter limitation.** The export keeps the first value when more than
+one Exemption 3 row shares the same statute, agency, and fiscal year. This can
+undercount uses. For statute analysis, use the row-level
+[agency exemption statutes CSV](dataset/agency_level/exemption_statutes_FY2008-2025.csv)
+and review the case citation and type of information fields before aggregating.
