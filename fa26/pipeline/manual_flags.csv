@@ -1,0 +1,3 @@
+table,Fiscal Year,Agency Abbreviation,Component,Component Name,Exclude Reason
+component_master_no_03_06_11.csv,2025,DOC,DOC,Departmental Offices,"DOC / Departmental Offices repeats the Agency Overall numbers; a duplicate total, not a separate component"
+exemption_statutes_06.csv,2025,DOC,DOC,Departmental Offices,"DOC / Departmental Offices is a duplicate total (here it equals the other components combined), not a separate component"

@@ -1,0 +1,101 @@
+# Yearly FOIA data update (component level).
+#
+# GitHub only runs workflow files that are in .github/workflows/ at the ROOT of
+# the repository. Copy this file there:
+#     mkdir -p .github/workflows
+#     cp fa26/pipeline/github_workflows/yearly-update.yml .github/workflows/
+#
+# Twice a month (the 1st and the 15th) it checks whether the next fiscal year is
+# on foia.gov for enough agencies. Most runs find nothing and stop. When the year is ready it
+# downloads, builds, checks (including that the dashboard can read the data) and
+# adds it to the three component-level CSVs, then opens a pull request with the
+# check report. Nothing reaches DATA_BRANCH until someone reviews and merges it.
+# If that pull request is still open at the next run, the run rebuilds the year
+# (with any agencies that reported since) and updates the same pull request.
+#
+# The pipeline checks compatibility with the dashboard in fa26/foia_dashboard.
+# The public dashboard uses its own workflow to fetch data from foia.gov.
+#
+# GitHub runs the schedule only from the repository's DEFAULT branch: this file
+# must be in .github/workflows/ on the default branch. The job then checks out
+# DATA_BRANCH, so fa26/ only needs to exist on DATA_BRANCH.
+
+name: Yearly FOIA data update
+
+on:
+  schedule:
+    - cron: "17 9 1,15 * *"     # 1st and 15th of every month, 09:17 UTC
+  workflow_dispatch:             # adds a "Run workflow" button on the Actions tab
+    inputs:
+      year:
+        description: "Fiscal year to build (leave empty for the next year)"
+        required: false
+      force:
+        description: "Build even if not enough agencies have reported"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  DATA_BRANCH: fa26-dev   # branch that holds the pipeline and receives data PRs
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DATA_BRANCH }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install packages
+        run: pip install -r fa26/pipeline/requirements.txt
+
+      - name: Run the pipeline
+        id: run
+        env:
+          FOIA_API_KEY: ${{ secrets.FOIA_API_KEY }}
+          INPUT_YEAR: ${{ inputs.year }}
+          INPUT_FORCE: ${{ inputs.force }}
+        run: |
+          args=()
+          if [[ -n "$INPUT_YEAR" ]]; then
+            if [[ ! "$INPUT_YEAR" =~ ^[0-9]{4}$ ]]; then
+              echo "Fiscal year must be four digits."
+              exit 1
+            fi
+            args+=(--year "$INPUT_YEAR")
+          fi
+          if [[ "$INPUT_FORCE" == "true" ]]; then
+            args+=(--force)
+          fi
+          python fa26/pipeline/run_pipeline.py "${args[@]}"
+
+      - name: Keep the raw downloads and reports (90 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-work-${{ github.run_id }}
+          path: fa26/dataset/pipeline_work/
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Open a pull request with the new year
+        if: steps.run.outputs.new_year == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          base: ${{ env.DATA_BRANCH }}
+          branch: data/fy${{ steps.run.outputs.year }}
+          title: "Data update: FY${{ steps.run.outputs.year }} component-level FOIA data"
+          commit-message: "Add FY${{ steps.run.outputs.year }} component-level FOIA data"
+          body-path: ${{ steps.run.outputs.report }}
+          add-paths: |
+            fa26/dataset/component_level/*.csv
+            fa26/dataset/pipeline_work/reports/*
